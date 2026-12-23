@@ -30,7 +30,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 180  # 3D scenes render slowly
+    timeout-minutes: 300  # 3D scenes render slowly
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

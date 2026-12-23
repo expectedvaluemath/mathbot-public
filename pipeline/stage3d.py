@@ -15,6 +15,7 @@ from PIL import Image
 from .manim_render import BG
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stage")
+_open = []  # the running Playwright, if any
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 
 
@@ -25,7 +26,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 @functools.lru_cache(None)
 def _page():
-    """One browser page for the whole run, or None if it can't start."""
+    """One browser page per video, or None if it can't start."""
     try:
         from playwright.sync_api import sync_playwright
         if not os.path.isdir(os.path.join(HERE, "node_modules", "three")):
@@ -33,7 +34,9 @@ def _page():
         srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=HERE))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         exe = os.environ.get("CHROME_PATH")
-        browser = sync_playwright().start().chromium.launch(args=ARGS, **({"executable_path": exe} if exe else {"channel": "chrome"}))
+        play = sync_playwright().start()
+        _open.append(play)
+        browser = play.chromium.launch(args=ARGS, **({"executable_path": exe} if exe else {"channel": "chrome"}))
         page = browser.new_page()
         page.on("pageerror", lambda e: print(f"3D stage: {e}"))
         return page, f"http://127.0.0.1:{srv.server_address[1]}/index.html"
@@ -52,6 +55,13 @@ def glide(a, b, k):
         glow[n] = (cb or ca, ga + (gb - ga) * k)
     return {**b, "cam": mix(a["cam"], b["cam"]), "p": mix(a["p"], b["p"]) if near else b["p"], "glow": glow,
             "marks": a["marks"] + (b["marks"] - a["marks"]) * k}
+
+
+def close():
+    """Playwright keeps an event loop running in this thread, and the voice step needs to start its own."""
+    while _open:
+        _open.pop().stop()
+    _page.cache_clear()
 
 
 class Backdrop:

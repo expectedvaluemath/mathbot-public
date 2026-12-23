@@ -56,7 +56,9 @@ function begin(fov, bloom = [.38, .5, .8]) {
   cam = new THREE.PerspectiveCamera(fov, W / H, .1, 160);
   composer = new EffectComposer(R, new THREE.WebGLRenderTarget(W, H, {type: THREE.HalfFloatType, samples: 4}));
   composer.addPass(new RenderPass(S, cam));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), ...bloom));
+  const glow = new UnrealBloomPass(new THREE.Vector2(W, H), ...bloom);
+  composer.addPass(glow);
+  glow.setSize(W / 2, H / 2);  // addPass resets it to full size; a blur looks the same at half and renders much faster
   composer.addPass(new OutputPass());
   composer.addPass(new ShaderPass(grain));
 }
