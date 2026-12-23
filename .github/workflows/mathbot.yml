@@ -1,7 +1,7 @@
 name: mathbot
 on:
   schedule:
-    - cron: "17 14 * * *"      # daily 14:17 UTC: before the weekend 11 AM ET slot, so +48h lands on the same day
+    - cron: "47 12 * * *"      # daily 12:47 UTC: GitHub starts it up to an hour late and 3D takes ~90 min; it must end before 16:00 UTC (weekend 11 AM ET slot), and start 21 h after the last one ended
   workflow_dispatch:
     inputs:
       force:
