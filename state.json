@@ -1,0 +1,82 @@
+{
+  "videos": [
+    {
+      "slug": "should-you-switch-doors-we-ran-the-monty-hall-game-to-find-o",
+      "title": "Should You Switch Doors? We Ran the Monty Hall Game to Find Out",
+      "topic": "The Monty Hall problem, proven by simulation",
+      "produced": "2026-12-17T11:14:51+00:00",
+      "yt_long_id": "MUbluER-4j8",
+      "publish_at": "2026-12-19T11:14:45+00:00",
+      "note": "recorded by hand: the first run's save step failed"
+    },
+    {
+      "slug": "23-people-is-a-coin-flip-for-a-shared-birthday-why",
+      "title": "23 People Is a Coin Flip for a Shared Birthday. Why?",
+      "short_title": "365 Days, Only 23 People Needed",
+      "topic": "The birthday paradox: why 23 people is enough",
+      "produced": "2026-12-17T12:21:42.210998+00:00",
+      "fact_check_issues": [
+        "Main seg 7 (drop_chance): treating the 253 pairs as independent 1-in-365 tries is only an approximation, because pairs share people. The narration called it 'a rough shortcut', but it did not say why. Added a brief note that the pairs overlap. The numbers are fine: 1-(364/365)^253 \u2248 50.0% vs the exact 50.7%.",
+        "Main seg 11 (law_of_large_numbers): the narration said the share 'settles just above one half'. With 3000 simulated rooms the standard error is about 0.9 points, so it will wobble around 50.7% and 'just above' is not reliably visible. Reworded to 'settles near 51 percent'.",
+        "Main seg 6: 'Double the room and the pairs roughly quadruple' is true in general, but the example 23 to 50 is slightly more than double, which gives about 4.8x. Reworded to make this precise.",
+        "Main seg 14 (text): the line 'Assumes: all days equally likely' is too long for a 'short lines' text slide. Shortened it.",
+        "Short seg 1 and 2: the slide said '70%' and the narration said 'about seventy percent', but the short's own bar chart shows 70.6%, which the narration calls '71'. Made the figures consistent at about 71%.",
+        "Short seg 5: the 'small chances stack up like gacha pulls' claim had no caveat that this is an approximation because pairs are not independent. Added 'roughly'.",
+        "Short seg 2: 'Your gut says that's impossible' overstates the claim. Softened to 'Your gut says that's too few'.",
+        "Verified as correct: P(23)=50.7%, P(10)=11.7%, P(30)=70.6%, P(40)=89.1%, P(50)=97.0%, P(57)=99.0%, P(70)=99.9%. Also correct: the 5.9% chance that someone matches you, the pair counts 45/253/1225, the 343 safe days for person 23, the no-match product of 0.493, and the 366-person guarantee under the 365-day assumption. All visual kinds and params are valid for the catalog."
+      ],
+      "yt_long_id": "jpkewjELsU8",
+      "yt_short_id": "mltvxhK_Dek",
+      "publish_at": "2026-12-19T12:21:42+00:00"
+    },
+    {
+      "slug": "the-core-of-calculus-1-is-one-trick",
+      "title": "The Core of Calculus 1 Is ONE Trick",
+      "short_title": "The One Trick Behind Calculus",
+      "topic": "Calculus 1 in one video: limits build the derivative, the derivative builds slope graphs and optimization, Riemann sums build the integral, and the fundamental theorem ties it all together. Use the calculus visual for almost every segment and keep the same function across consecutive segments so each concept visibly grows out of the last.",
+      "produced": "2026-12-18T17:00:26.526026+00:00",
+      "fact_check_issues": [
+        "Title, description and segment 2 overclaim: 'All of Calculus 1' and 'everything' built on one curve is false. The video covers only the core ideas, and y = x\u00b2 can't illustrate everything (trig, chain rule, and so on). Reworded to 'core ideas'.",
+        "'One trick, used four times' is misleading. The shrink-the-gap trick (the limit) appears in three places: the limit itself, the derivative and the integral. The fundamental theorem is a different kind of result that links the derivative and the integral, so it is not a fourth use of the trick. Reworded in the title, hook, closing and Short.",
+        "'Shrink a gap to nothing' (title description, segment 14, Short) implies the gap reaches zero. A limit only approaches it, as segment 3 itself says. Changed to 'toward nothing'.",
+        "Segment 7: 'A flat tangent means a peak or a valley' is false in general. For example, x\u00b3 has a flat tangent at 0 and no extremum. Changed to say a flat tangent is where a peak or valley can occur.",
+        "Segments 12 and 15, and Short segment 5: 'opposites' is loose. Replaced with 'inverse operations / undo each other', and 'slope of the area' with 'rate the area grows'.",
+        "Segment 10 narrates thinner slices and shrinking error, but the visual was a bare curve. Changed to riemann so the visual matches.",
+        "Segment 12 narrates the area growing as the curve's height, but the visual was a bare curve. Changed to area mode, which shows the live value.",
+        "Segment 13 narrates the antiderivative x\u00b3/3 evaluated at 3 and 0 'with no rectangles at all', but the visual was riemann, which shows rectangles. Replaced with an equation visual showing the calculation (value 9 is correct).",
+        "Segment 15 narrates the fundamental theorem, but the visual was the secant/derivative animation. Changed to area mode.",
+        "Segment 14 loosely says derivatives shrink 'two points'. Clarified that it is the gap between the two points."
+      ],
+      "yt_long_id": "IerYYt2zzLg",
+      "yt_short_id": "v8m3xJc8__c",
+      "publish_at": "2026-12-20T17:00:26+00:00"
+    },
+    {
+      "slug": "positive-on-a-90-accurate-test-11-in-12-are-healthy",
+      "title": "Positive on a 90% Accurate Test? 11 in 12 Are Healthy",
+      "short_title": "A 90% Accurate Test Says Positive. Are You Sick?",
+      "topic": "The medical test paradox: 1% of people have a disease, the test is 90% accurate, you test positive. Are you probably sick? (About 1 in 12.) Use bar visuals with a crowd of 1,000 people.",
+      "produced": "2026-12-19T16:57:54.714854+00:00",
+      "fact_check_issues": [
+        "The arithmetic checks out everywhere: 9/108 = 1/12, 8.1/18 = 45%, and the formula gives 0.083.",
+        "Main segment 12 gives the second-test numbers without saying that the two tests' errors are assumed independent. The 45% depends on that assumption, so the claim is misleading without it.",
+        "Short segment 10 shows a chart of 8.1 vs 9.9 but never explains how that becomes 45%. A first-time viewer won't see the step from the chart to the number."
+      ],
+      "yt_long_id": "3clDn_dw-mw",
+      "yt_short_id": "V1pc1jy2qzA",
+      "publish_at": "2026-12-21T16:57:54+00:00"
+    },
+    {
+      "slug": "could-you-cross-the-glass-bridge-by-pure-luck",
+      "title": "Could You Cross the Glass Bridge by Pure Luck?",
+      "short_title": "16 Players, 18 Steps: Does Anyone Live?",
+      "topic": "Could You Cross the Glass Bridge by Pure Luck?",
+      "early_trend": false,
+      "produced": "2026-12-22T15:20:46+00:00",
+      "fact_check_issues": [],
+      "yt_long_id": "DJ6XI2A25g0",
+      "yt_short_id": "BFrhl1P29l8",
+      "publish_at": "2026-12-23T19:00:00+00:00"
+    }
+  ]
+}

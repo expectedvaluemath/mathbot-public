@@ -1,0 +1,38 @@
+channel_name: "Expected Value"        # shown on videos
+model: "claude-sonnet-5-5"            # Claude model for scripts + fact-check
+produce_every_days: 1                 # new long video + Short every N days
+review_hours: 48                      # videos upload PRIVATE and go public after this window
+publish_hour_et: {weekday: 14, weekend: 11}  # ...then at the next of these US Eastern hours (peak for US students)
+fps: 30
+music_volume: 0.22                    # background music level (0 = off); add your own tracks to music/
+
+tts:
+  provider: edge                      # edge (free) | elevenlabs | openai
+  voice: en-US-AndrewNeural           # edge voice / ElevenLabs voice ID / OpenAI voice name
+  rate: "+12%"                        # edge speed for long videos
+  rate_short: "+22%"                  # edge speed for Shorts (top math Shorts talk ~3.3 words/s)
+  pad_short: 0.15                     # seconds of pause after each Short line (long videos: 0.35)
+  allow_silent_fallback: false
+
+# Each run, top recent videos for these searches are fed to the scriptwriter to copy what works.
+# ~100 YouTube API quota units per search (10,000/day free). Empty list = off.
+trend_queries: ["probability paradox", "probability puzzle", "math paradox", "statistics paradox"]
+# Broader searches used only to spot the hooks and video styles behind breakout videos (videos that beat
+# their own channel's average). Claude reads their thumbnails and titles. ~100 quota units each.
+style_queries: ["math shorts", "brain teaser", "science explained", "math animation"]
+
+# Early-trend detector: each run, look for math topics taking off but not yet peaked. If Claude finds a strong
+# one, it's made today instead of the next topics.yaml item. All sources are free; ~400 extra YouTube quota units.
+early_trends:
+  enabled: true
+  youtube_queries: ["math", "math puzzle", "probability", "math paradox"]   # videos from the last 48h
+  min_views_per_hour: 500             # flag a video this fast...
+  min_ratio: 3                        # ...that already has 3x its channel's average views
+  autocomplete_seeds: ["math", "probability", "math puzzle", "math paradox", "statistics", "why is math"]
+  subreddits: ["math", "theydidthemath", "puzzles"]
+  min_reddit_per_hour: 20             # upvotes per hour on a rising post
+
+instagram: false                      # post the vertical cut as a Reel 1h after YouTube goes public
+declare_synthetic: false              # set true if you ever add realistic AI footage
+hashtags: ["#statistics", "#probability", "#math", "#mathtok"]
+description_footer: "Animations generated from real simulations in Python. Narration voiced with AI."

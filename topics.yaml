@@ -1,0 +1,25 @@
+- 'A 1-in-100 drop: does 100 tries guarantee it? (Only about 63%.) Use drop_chance
+  with p 0.01.'
+- After 5 heads in a row, is tails due? Use law_of_large_numbers to show coins have
+  no memory.
+- 'Roll 10 dice and add them up: why is 35 so much likelier than 60? Use clt_dice.'
+- How can a poll of just 1,000 people describe a whole country? Use law_of_large_numbers
+  and bar.
+- Every group got better, but the total got worse. How? (Simpson's paradox.) Use bar
+  visuals.
+- Add 1 + 1/2 + 1/4 + ... forever and you never pass 2, but 1 + 1/2 + 1/3 + ... passes
+  any number you name. Why? Use the series visual for geometric and harmonic.
+- How does your calculator know sin(37°)? It only adds and multiplies. Use the calculus
+  taylor visual with f sin and exp.
+- Standing on a hill, how many slopes are under your feet? Use the multivariable visual
+  (partial, level_curves, gradient) on one surface.
+- How does an AI learn? It walks downhill, blindfolded. Use the multivariable gradient
+  and level_curves visuals (the ball climbs uphill along the gradient, so say the
+  AI goes the opposite way).
+- Four numbers can tilt the whole of space. Which arrows don't turn? Use the linear_algebra
+  visual (transform, determinant and eigen modes) and say Google search was built
+  on this idea.
+- Your spam filter does a probability puzzle on every email. Bayes' theorem with bar
+  visuals.
+- 'Draw a line through some data: how sure can you be that it means anything? Use
+  regression.'

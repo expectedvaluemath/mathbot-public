@@ -1,0 +1,24 @@
+{
+  "title": "Why Switching Doors Wins 2/3 of the Time",
+  "description": "The Monty Hall problem fooled mathematicians. We simulate thousands of games to see why switching wins about two thirds of the time. #statistics #probability #math",
+  "tags": ["monty hall", "probability", "statistics"],
+  "segments": [
+    {"narration": "Three doors. One car. You pick door one, and the host opens a door with a goat behind it.",
+     "visual": {"kind": "title", "params": {"text": "The Monty Hall Problem", "subtitle": "stay or switch?"}}},
+    {"narration": "Should you switch? Most people say it doesn't matter. Two doors left, so fifty fifty.",
+     "visual": {"kind": "text", "params": {"lines": ["2 doors left...", "so 50/50?"]}}},
+    {"narration": "Let's just play the game a few thousand times and watch what happens.",
+     "visual": {"kind": "monty_hall", "params": {"games": 3000}}},
+    {"narration": "Your first pick is right one time in three. The host never opens the car, so switching wins whenever you were wrong: two times in three.",
+     "visual": {"kind": "equation", "params": {"latex": "P(\\mathrm{win\\ by\\ switching}) = 1 - \\frac{1}{3} = \\frac{2}{3}", "note": "the host's choice gives you information"}}}
+  ],
+  "short": {
+    "title": "Switching doors wins 2/3 of the time",
+    "segments": [
+      {"narration": "Switching doors in the Monty Hall game wins two thirds of the time. Don't believe it? Watch.",
+       "visual": {"kind": "title", "params": {"text": "Stay or switch?", "subtitle": "3000 simulated games"}}},
+      {"narration": "Pink is staying. Blue is switching. The lines settle at one third and two thirds.",
+       "visual": {"kind": "monty_hall", "params": {"games": 3000}}}
+    ]
+  }
+}
