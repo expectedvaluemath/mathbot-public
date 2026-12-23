@@ -1,0 +1,27 @@
+name: key-check
+on:
+  push:
+    branches: [claude/key-check]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - run: |  # says only whether each key works; never prints one
+          nproc
+          for k in ANTHROPIC_API_KEY YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do [ -n "${!k}" ] && echo "$k is set" || echo "$k is MISSING"; done
+          curl -s -o /dev/null -w "Claude key: HTTP %{http_code}\n" https://api.anthropic.com/v1/models -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01"
+          curl -s https://oauth2.googleapis.com/token --data-urlencode "client_id=$YT_CLIENT_ID" --data-urlencode "client_secret=$YT_CLIENT_SECRET" --data-urlencode "refresh_token=$YT_REFRESH_TOKEN" -d grant_type=refresh_token > /tmp/t
+          python3 - <<'P'
+          import json, urllib.request
+          t = json.load(open('/tmp/t'))
+          print('YouTube sign-in:', t.get('error') or 'ok', '| scopes:', t.get('scope'))
+          if 'access_token' in t:
+              r = urllib.request.Request('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', headers={'Authorization': 'Bearer ' + t['access_token']})
+              print('channel:', [c['snippet']['title'] for c in json.load(urllib.request.urlopen(r)).get('items', [])])
+          P
