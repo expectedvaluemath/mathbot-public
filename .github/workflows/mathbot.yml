@@ -37,6 +37,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev fonts-inter fonts-cmu
       - run: pip install -r requirements.txt
+      - run: npm ci --prefix pipeline/stage  # three.js for the 3D scenes; drawn by the runner's own Chrome
       - name: Run pipeline
         env:
           PYTHONUNBUFFERED: "1"

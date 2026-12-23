@@ -131,6 +131,9 @@ def s_equation(sc, p, b, v, rng):
 
 
 # imported here because life.py uses the constants above
+FLOWS = {"glass_bridge", "crowd", "coins", "dice", "loot_boxes",  # scenes that can grow out of the last one's shapes
+         "bar", "drop_chance", "law_of_large_numbers", "clt_dice", "birthday"}
+
 from .life import LIFE, enter, hero_in, leave  # noqa: E402
 
 
@@ -901,7 +904,6 @@ SCENES = {"title": s_title, "text": s_text, "equation": s_equation, "monty_hall"
           "calculus": s_calculus, "linear_algebra": s_linear_algebra,
           "series": s_series, "revolve": s_revolve, "multivariable": s_multivariable, "vector_field": s_vector_field, **LIFE}
 # scenes that can grow out of the shapes the previous one left (see life.enter)
-FLOWS = {*LIFE, "bar", "drop_chance", "law_of_large_numbers", "clt_dice", "birthday"}
 
 
 def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", header=""):
@@ -943,6 +945,7 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                         fixed.add(hdr)
                 if anims:
                     self.play(*anims, run_time=0.3)
+                self._next_kind = (segments[i + 1].get("visual") or {}).get("kind") if i + 1 < len(segments) else None
                 budget = max(0.4, end - OUT - self.renderer.time)
                 try:
                     used = SCENES[vis.get("kind")](self, vis.get("params", {}), budget, vertical, rng)
@@ -952,6 +955,8 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                         self.renderer.file_writer.end_animation(allow_write=True)
                     except Exception:
                         pass
+                    if getattr(self, "_backdrop", None):
+                        self._backdrop.hide(OUT)
                     self.stop_ambient_camera_rotation()
                     self.remove(*[m for m in self.mobjects if m not in fixed])
                     used = s_text(self, {"lines": []}, budget, vertical, rng)
@@ -970,6 +975,8 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                     self.play(*[FadeOut(m) for m in live], run_time=OUT)
                 else:
                     self.wait(OUT)
+                if getattr(self, "_backdrop", None):
+                    self._backdrop.tidy()
                 if getattr(self, "_3d", False) and not keep:  # back to the flat 2D view for the next scene
                     self.stop_ambient_camera_rotation()
                     self.set_camera_orientation(phi=0, theta=-90 * DEGREES)

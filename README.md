@@ -57,7 +57,7 @@ A random one is picked for each video. Set `music_volume: 0` in `config.yaml` to
 - `topics.yaml`: reorder or add topics
 - Early trends (`early_trends` in config.yaml): each run checks YouTube view speed, Google trending searches, new YouTube autocomplete terms and rising Reddit posts; a strong math topic jumps the queue. Reddit needs a free "script" app (reddit.com/prefs/apps) as secrets `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET`.
 - Better voice: `tts.provider: elevenlabs` + secret `ELEVENLABS_API_KEY`, and put the voice ID in `voice`
-- Real-life scenes (glass bridge, crowds, coins, dice, loot boxes) live in `pipeline/life.py`; the shapes left on screen turn into the next scene or chart
+- Real-life scenes (glass bridge, crowds, coins, dice, loot boxes) live in `pipeline/life.py` and are drawn in 3D by `pipeline/stage/` (three.js in headless Chrome; run `npm ci --prefix pipeline/stage` once, and set `CHROME_PATH` if Chrome isn't installed the usual way). Without them the same scenes play flat; the shapes left on screen turn into the next scene or chart
 - Remake a video from a saved script: run the workflow with `script` set to e.g. `scripts/glass-bridge.json`. Tick `test` first to review it; without `test` it uploads and goes public at the next peak slot
 - New animation types: add a function to `pipeline/scenes.py` and register it in `SCENES` and `CATALOG`, and Claude starts using it automatically
 
