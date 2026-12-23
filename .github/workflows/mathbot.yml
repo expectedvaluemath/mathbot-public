@@ -1,6 +1,7 @@
 name: mathbot
 on:
-  # the daily schedule goes here once this repository takes over
+  schedule:
+    - cron: "17 14 * * *"      # daily 14:17 UTC: before the weekend 11 AM ET slot, so +48h lands on the same day
   workflow_dispatch:
     inputs:
       force:
@@ -30,13 +31,14 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 180  # 3D scenes render slowly
+    timeout-minutes: 300  # 3D scenes render slowly
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev fonts-inter fonts-cmu
       - run: pip install -r requirements.txt
+      - run: npm ci --prefix pipeline/stage  # three.js for the 3D scenes; drawn by the runner's own Chrome
       - name: Run pipeline
         env:
           PYTHONUNBUFFERED: "1"

@@ -7,11 +7,12 @@ import functools
 import math
 
 import numpy as np
-from manim import (DOWN, LEFT, RIGHT, UP, Circle, Dot, Ellipse, FadeIn, Line, Polygon, ReplacementTransform,
+from manim import (DOWN, LEFT, RIGHT, UP, Circle, Dot, Ellipse, FadeIn, FadeOut, Line, Polygon, ReplacementTransform,
                    RoundedRectangle, Square, Star, Text, ValueTracker, VGroup, VMobject, always_redraw,
                    interpolate_color, ManimColor, rate_functions)
 
-from .manim_render import A, B, BG, C, FG, FONT, L_TOP, MUTED, V_TOP
+from .manim_render import A, B, BG, C, FG, FLOWS, FONT, L_TOP, MUTED, OUT, V_TOP
+from .stage3d import backdrop
 
 GLASS, SUIT, SKIN = "#8fd3ff", "#2fa58c", "#e9c9a8"
 
@@ -59,8 +60,10 @@ def leave(sc, *mobs):
     sc.add(sc._hero)
 
 
-def film(sc, draw, b, hud=None):
-    """Play draw(s) for s in 0..duration after flowing in from the previous scene. hud(s): text, never morphed."""
+def film(sc, draw, b, hud=None, stage=None):
+    """Play draw(s) for s in 0..duration after flowing in from the previous scene. hud(s): text, never morphed.
+    stage: (kind, opts, state) draws the scene in 3D instead, state(s) being what stage.js needs to know; draw then
+    only supplies the flat shapes that a chart before or after it morphs from or into."""
     t = min(0.8, b * 0.25)
     dur = max(0.1, b - t)
     raw = draw
@@ -71,14 +74,46 @@ def film(sc, draw, b, hud=None):
             m.points[:, 2] = 0
         return g
     core = lambda g: getattr(g, "core", g)  # without debris, so the same scene lines up shape by shape
-    first, words = core(draw(0.0)), (hud(0.0) if hud else VGroup())
+    words = hud(0.0) if hud else VGroup()
+    clock = ValueTracker(0)
+    over = always_redraw(lambda: hud(clock.get_value()) if hud else VGroup())
+    run = lambda to, *more: sc.play(clock.animate(run_time=to - clock.get_value(), rate_func=rate_functions.linear).set_value(to), *more)
+    back = backdrop(sc) if stage else None
+    if back:
+        kind, opts, state = stage
+        swap = min(0.4, dur * 0.25)  # flat shapes and 3D trade places over this long
+        morphs = kind != "glass_bridge"  # flat and 3D line up, except the bridge: it just dissolves
+        hero = hero_in(sc)
+        # bars turn into figures cleanly; a curve would only tangle
+        from_chart = morphs and hero is not None and any(m.get_fill_opacity() > 0 for m in hero.family_members_with_points())
+        gone = [FadeOut(hero)] if hero is not None and not from_chart else []
+        back.show(kind, opts, lambda s: state(min(dur, max(0.0, s - t))), *((swap, t) if from_chart else (t, 0)))
+        flat = core(draw(0.0)) if from_chart else VGroup()
+        sc.play(*([enter(sc, flat)] if from_chart else gone), FadeIn(words), run_time=t)
+        sc.remove(words)
+        sc.add(over)
+        if from_chart:
+            run(swap, FadeOut(flat, run_time=swap))
+        nxt = getattr(sc, "_next_kind", None)
+        if nxt in LIFE:  # stays up; the next scene dissolves from it
+            run(dur)
+        elif nxt in FLOWS and morphs:
+            run(dur - swap)
+            flat = core(draw(dur))
+            back.hide(swap)
+            run(dur, FadeIn(flat, run_time=swap))
+            leave(sc, flat)
+            sc.add(over)
+        else:
+            run(dur)
+            back.hide(OUT)
+        return b
+    first = core(draw(0.0))
     sc.play(enter(sc, first, FadeIn(first)), FadeIn(words), run_time=t)
     sc.remove(first, words)
-    clock = ValueTracker(0)
     world = always_redraw(lambda: draw(clock.get_value()))
-    over = always_redraw(lambda: hud(clock.get_value()) if hud else VGroup())
     sc.add(world, over)
-    sc.play(clock.animate.set_value(dur), run_time=dur, rate_func=rate_functions.linear)
+    run(dur)
     world.clear_updaters()
     sc.remove(world)
     leave(sc, core(draw(dur)))
@@ -110,9 +145,19 @@ class Bridge:
     """Pairs of panes seen in perspective. A camera is (z, height, horizon on screen, focal length)."""
 
     def __init__(self, steps, v):
-        self.n, self.v = steps, v
+        self.n, self.v, self.facts = steps, v, False
         self.safe = np.random.default_rng(18).choice([-1, 1], steps)  # same bridge in every segment of a video
         self.shard = np.random.default_rng(3).uniform(-1, 1, (9, 3))
+
+    def stage(self, draw, marks=False):
+        """What film() needs to play draw() in 3D."""
+        def state(s):
+            self.facts = True
+            try:
+                return {**draw(s), "marks": int(marks)}
+            finally:
+                self.facts = False
+        return "glass_bridge", {"steps": self.n}, state
 
     def follow(self, z):  # just behind a player standing on step z
         return (z - 4.0, 3.3, 4.3, 9.0) if self.v else (z - 4.0, 2.3, 2.1, 7.0)
@@ -130,6 +175,11 @@ class Bridge:
         order, so any two views can morph. glow: {(step, side): (color, 0..1)}; broken: {(step, side): seconds since it broke};
         player: dict(x, y, z, jump, op, turn)."""
         glow, broken, p = glow or {}, broken or {}, player or {}
+        if self.facts:  # the 3D stage draws it: only say what is where
+            name = lambda key: f"{key[0]},{key[1]}"
+            return {"cam": {"z": cam[0] + 4, "over": int(cam == self.overview())},
+                    "glow": {name(k): c for k, c in glow.items()}, "broken": {name(k): float(c) for k, c in broken.items()},
+                    "p": {k: float(c) for k, c in {**dict(x=0, y=0, z=0, u=0, dir=0, jump=0, turn=0, look=0, op=1), **p}.items()}}
         far = self.n + 0.6
         g, shown = VGroup(), []
         z = p.get("z", 0.0)
@@ -180,7 +230,7 @@ def hop(a, b, t):
     """Player between two (x, z) spots, t in 0..1."""
     k = ease(t)
     up = 4 * t * (1 - t) if 0 < t < 1 else 0
-    return dict(x=a[0] + (b[0] - a[0]) * k, z=a[1] + (b[1] - a[1]) * k, y=0.45 * up, jump=up)
+    return dict(x=a[0] + (b[0] - a[0]) * k, z=a[1] + (b[1] - a[1]) * k, y=0.45 * up, jump=up, u=t, dir=np.sign(b[0] - a[0]))
 
 
 def falling(spot, s):
@@ -215,7 +265,7 @@ def s_glass_bridge(sc, p, b, v, rng):
             if (s - grow) / max(1e-6, dur - grow) > 0.6:
                 return top(f"only 1 of {2 ** n:,} is safe", v, C)
             return top(f"{n} steps: {2 ** n:,} routes", v)
-        return film(sc, draw, b, hud)
+        return film(sc, draw, b, hud, br.stage(draw))
 
     if mode == "team":
         m = max(2, min(int(p.get("players", 16)), 30))
@@ -276,7 +326,7 @@ def s_glass_bridge(sc, p, b, v, rng):
             t_ = top(msg, v, C if crossed and i == len(moves) - 1 else FG)
             row.scale_to_fit_width(min(row.width, 8.0 if v else 9)).next_to(t_, DOWN, buff=0.2)
             return VGroup(t_, row)
-        return film(sc, draw, b, hud)
+        return film(sc, draw, b, hud, br.stage(draw))
 
     if mode == "cross":
         k = n if p.get("safe_steps") is None else max(0, min(int(p["safe_steps"]), n))
@@ -311,7 +361,7 @@ def s_glass_bridge(sc, p, b, v, rng):
             if i == 0:
                 return top(f"{n} steps to go", v)
             return top(f"{i} right in a row: 1 in {2 ** i:,}", v, C if i == n else FG)
-        return film(sc, draw, b, hud)
+        return film(sc, draw, b, hud, br.stage(draw))
 
     # choose: standing in front of the first pair, which one holds?
     def draw(s):
@@ -321,10 +371,12 @@ def s_glass_bridge(sc, p, b, v, rng):
         return br.draw(cam, {(1, -1): (A, 0.8 * k), (1, 1): (A, 0.8 * (1 - k))}, None, pl)
 
     def hud(s):
+        if backdrop(sc):  # they stand on the panes in 3D
+            return top("one pane holds, one breaks", v)
         cam = br.follow(0.35 * ease(s / dur))
         marks = VGroup(*[label("?", 60 if v else 54, FG).move_to(br.at(cam, q * 0.77, 0.12, 1)) for q in (-1, 1)])
         return VGroup(top("one pane holds, one breaks", v), marks)
-    return film(sc, draw, b, hud)
+    return film(sc, draw, b, hud, br.stage(draw, marks=True))
 
 
 # ---------------- crowd: people, emails or boxes that sort themselves into groups ----------------
@@ -391,17 +443,21 @@ def s_crowd(sc, p, b, v, rng):
     t1, t2 = 0.22 * dur, 0.45 * dur  # colours show, then everyone walks to their group
     walk = max(0.3, 0.35 * dur)
 
-    def draw(s):
-        g = VGroup()
+    def figures(s):  # position, size, colour, is it walking
         tint = ease((s - t1) / max(0.2, t2 - t1))
+        shade = [interpolate_color(ManimColor(MUTED), ManimColor(c), tint) for c in cols]
         for i in range(N):
             k = ease((s - t2) / walk * 1.35 - delay[i])
             a, z = mixed[order[i]], goal[i]
             pos = a + (z - a) * k + UP * 0.06 * abs(math.sin(9 * k)) * (0 < k < 1)
-            size = 0.82 * (c0 + (cell - c0) * k)
-            m = base.copy().scale(size, about_point=np.zeros(3)).shift(pos + mid)
-            g.add(m.set_fill(interpolate_color(ManimColor(MUTED), ManimColor(cols[who[i]]), tint), 1))
-        return g
+            yield pos + mid, 0.82 * (c0 + (cell - c0) * k), shade[who[i]], 0 < k < 1
+
+    def draw(s):
+        return VGroup(*[base.copy().scale(size, about_point=np.zeros(3)).shift(pos).set_fill(col, 1)
+                        for pos, size, col, _ in figures(s)])
+
+    def state(s):
+        return {"items": [[float(q[0]), float(q[1]), float(size), col.to_hex(), int(go)] for q, size, col, go in figures(s)]}
 
     note = f"   (1 figure = {each:,})" if each > 1 else ""
 
@@ -424,7 +480,7 @@ def s_crowd(sc, p, b, v, rng):
                 a.shift(LEFT * over / 2)
                 z.shift(RIGHT * over / 2)
         return g
-    return film(sc, draw, b, hud)
+    return film(sc, draw, b, hud, ("crowd", {"icon": kind, "n": N}, state))
 
 
 # ---------------- coins, dice, loot boxes ----------------
@@ -443,6 +499,16 @@ def s_coins(sc, p, b, v, rng):
     gap = dur * 0.8 / n
     air = min(1.0, max(0.45, gap * 1.6))
 
+    def fly(i, t):  # how high above its spot
+        return 4 * t * (1 - t) * (min(1.6, cell * 1.3) if i < ncol else cell * 0.3)
+
+    def state(s):
+        items = []
+        for i, (q, r) in enumerate(zip(spots, res)):
+            t = min(1, max(0, (s - i * gap) / air))
+            items.append([q[0], q[1], R, math.pi * 6 * (1 - ease(t)) + math.pi * (r == "T"), fly(i, t), int(t > 0)])
+        return {"items": items}
+
     def draw(s):
         g = VGroup()
         for i, (q, r) in enumerate(zip(spots, res)):
@@ -457,17 +523,17 @@ def s_coins(sc, p, b, v, rng):
             face = heads if c >= 0 else not heads
             m = Ellipse(width=2 * R, height=max(0.06, 2 * R * abs(c)), color=FG, stroke_width=2,
                         fill_color=A if face else B, fill_opacity=1)
-            g.add(m.move_to(q + UP * 4 * t * (1 - t) * (min(1.6, cell * 1.3) if i < ncol else cell * 0.3)))
+            g.add(m.move_to(q + UP * fly(i, t)))
         return g
 
     def hud(s):
         done = [i for i in range(n) if (s - i * gap) / air >= 1]
         h = sum(res[i] == "H" for i in done)
         g = VGroup(top(f"{h} heads, {len(done) - h} tails", v))
-        for i in done:
+        for i in done if not backdrop(sc) else ():  # 3D coins carry their own letters
             g.add(label(res[i], 40, BG).scale_to_fit_height(R * 0.8).move_to(spots[i]))
         return g
-    return film(sc, draw, b, hud)
+    return film(sc, draw, b, hud, ("coins", {"n": n}, state))
 
 
 PIPS = {1: [(0, 0)], 2: [(-1, 1), (1, -1)], 3: [(-1, 1), (0, 0), (1, -1)], 4: [(-1, 1), (1, 1), (-1, -1), (1, -1)],
@@ -488,6 +554,19 @@ def s_dice(sc, p, b, v, rng):
              for i in range(d)]
     each = dur / rolls
 
+    def lift(u):
+        return abs(math.cos(u * math.pi * 1.5)) * (1 - u) * cell * 0.9
+
+    def state(s):
+        r = min(rolls - 1, int(s / each))
+        t = (s - r * each) / min(each * 0.65, 1.2)
+        items = []
+        for i, q in enumerate(spots):
+            u = min(1, max(0, t * 1.15 - 0.15 * i / d))
+            up = lift(u) * min(1, u / 0.12)  # leaves the table instead of starting in the air
+            items.append([q[0], q[1], S, int(vals[r, i]), int(vals[r - 1, i] if r else spin[0, i, 0]), ease(u), up])
+        return {"items": [[float(x) for x in it] for it in items]}
+
     def draw(s):
         r = min(rolls - 1, int(s / each))
         t = (s - r * each) / min(each * 0.65, 1.2)
@@ -498,8 +577,7 @@ def s_dice(sc, p, b, v, rng):
             die = VGroup(RoundedRectangle(width=S, height=S, corner_radius=S * 0.16, color=FG, stroke_width=2,
                                           fill_color=FG, fill_opacity=1),
                          *[Dot([a * S * 0.27, c * S * 0.27, 0], radius=S * 0.09, color=BG) for a, c in PIPS[int(val)]])
-            bounce = abs(math.cos(u * math.pi * 1.5)) * (1 - u) if u < 1 and s > 0 else 0
-            g.add(die.rotate((1 - ease(u)) * 5 * (1 if i % 2 else -1) if s > 0 else 0).move_to(q + UP * bounce * cell * 0.9))
+            g.add(die.rotate((1 - ease(u)) * 5 * (1 if i % 2 else -1) if s > 0 else 0).move_to(q + UP * (lift(u) if s > 0 else 0)))
         return g
 
     def hud(s):
@@ -510,7 +588,7 @@ def s_dice(sc, p, b, v, rng):
         if done and rolls > 1:
             g.add(label("so far: " + ",  ".join(map(str, done)), 28, MUTED).move_to(DOWN * (3.6 if v else 2.35)))
         return g
-    return film(sc, draw, b, hud)
+    return film(sc, draw, b, hud, ("dice", {"n": d}, state))
 
 
 def s_loot_boxes(sc, p, b, v, rng):
@@ -526,11 +604,15 @@ def s_loot_boxes(sc, p, b, v, rng):
     run = dur * 0.85
     when = run * np.arange(1, n + 1) / n
     S = cell * 0.7
+    opened = lambda i, s: ease((s - when[i] + 0.25) / 0.25)
+
+    def state(s):
+        return {"items": [[float(q[0]), float(q[1]), float(S), float(opened(i, s)), int(win[i])] for i, q in enumerate(spots)]}
 
     def draw(s):
         g = VGroup()
         for i, q in enumerate(spots):
-            t = ease((s - when[i] + 0.25) / 0.25)
+            t = opened(i, s)
             col = interpolate_color(ManimColor(A), ManimColor("#2a2e38"), t if not win[i] else 0)
             base = Square(S, color=col, fill_color=col, fill_opacity=0.9, stroke_width=0).stretch(0.55, 1).move_to(q + DOWN * S * 0.18)
             lid = Square(S * 1.08, color=col, fill_color=col, fill_opacity=0.9, stroke_width=0).stretch(0.26, 1)
@@ -544,7 +626,7 @@ def s_loot_boxes(sc, p, b, v, rng):
         k = min(n, int(np.searchsorted(when, s, side="right")))
         got = int(win[:k].sum())
         return VGroup(top(f"{k} opened, {got if got else 'no'} win{'s' * (got != 1)}", v, C if got else FG))
-    return film(sc, draw, b, hud)
+    return film(sc, draw, b, hud, ("loot_boxes", {"n": n}, state))
 
 
 LIFE = {"glass_bridge": s_glass_bridge, "crowd": s_crowd, "coins": s_coins, "dice": s_dice, "loot_boxes": s_loot_boxes}

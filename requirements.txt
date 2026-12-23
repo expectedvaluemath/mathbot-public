@@ -8,3 +8,4 @@ numpy
 pyyaml
 requests
 manim
+playwright
