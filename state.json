@@ -92,6 +92,25 @@
       "yt_long_id": "zR9kFRL3BIc",
       "yt_short_id": "pBkm5LeRfL4",
       "publish_at": "2026-12-25T19:00:00+00:00"
+    },
+    {
+      "slug": "the-dial-landed-but-every-spot-had-a-0-chance",
+      "title": "The Dial Landed. But Every Spot Had a 0% Chance",
+      "short_title": "Can a Spinning Dial Land on 50?",
+      "topic": "If You Spin a Dial, the Chance of Landing on Exactly Any One Value Is Zero. So How Does Anything Ever Happen? (The Probability Density Function)",
+      "early_trend": true,
+      "produced": "2026-12-24T16:28:05.334379+00:00",
+      "fact_check_issues": [
+        "Main seg 10: the narration says a density curve has total area exactly 1, but the visual is f=x^2 on [0,1], whose area is 1/3. The riemann readout would converge to 1/3, which contradicts the narration. The catalog cannot give an area-1 curve, so the narration must say the curve is only an example shape.",
+        "Main seg 15: the narration says 'thousands of times' but the visual has flips=1000.",
+        "Main seg 13: the crowd visual shows an exact 50/50 split, which implies 100 real spins would split evenly. The title should mark it as an illustration.",
+        "Short seg 3: 'keeps shrinking until it hits zero' is misleading. Adding digits only approaches zero; the chance is zero in the limit.",
+        "Short seg 7: the width rule (2 wide out of 100 = 2%) only holds for a flat dial, and the narration never says so.",
+        "Short seg 9: the narration is about a single point having no area, but the equation shows P(a<X<b), so the narration and visual don't match."
+      ],
+      "yt_long_id": "jMBzrLFZJEo",
+      "yt_short_id": "UhSdFUYqrJ4",
+      "publish_at": "2026-12-27T16:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
@@ -116,6 +135,7 @@
     "math puzzles for adults",
     "math puzzles for grade 3",
     "math puzzles for grade 5",
+    "math puzzles for kids",
     "math puzzles for students",
     "math quiz",
     "math songs",
@@ -127,9 +147,11 @@
     "mr gee math paradox",
     "probability",
     "probability and statistics",
+    "probability and statistics for engineers",
     "probability ap stats",
     "probability class 10",
     "probability comparison",
+    "probability density function",
     "probability distribution",
     "probability grade 10",
     "probability manipulation",
