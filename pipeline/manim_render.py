@@ -134,7 +134,6 @@ def s_equation(sc, p, b, v, rng):
 FLOWS = {"glass_bridge", "crowd", "coins", "dice", "loot_boxes",  # scenes that can grow out of the last one's shapes
          "bar", "drop_chance", "law_of_large_numbers", "clt_dice", "birthday"}
 
-from . import stage3d  # noqa: E402
 from .life import LIFE, enter, hero_in, leave  # noqa: E402
 
 
@@ -996,5 +995,6 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
         try:
             sc.render()
         finally:
-            stage3d.close()
+            if getattr(sc, "_backdrop", None):
+                sc._backdrop.painters.close()
         return str(sc.renderer.file_writer.movie_file_path)

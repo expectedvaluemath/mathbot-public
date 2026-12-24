@@ -223,7 +223,7 @@ def main():
         publish_due(state)
         save_state(state)
     last = max((datetime.fromisoformat(v["produced"]) for v in state["videos"]), default=None)
-    if a.force or last is None or now() - last >= timedelta(days=CFG["produce_every_days"], hours=-3):
+    if a.force or last is None or now() - last >= timedelta(days=CFG["produce_every_days"], hours=-6):
         produce(state, upload=not a.no_upload)
         save_state(state)
     else:

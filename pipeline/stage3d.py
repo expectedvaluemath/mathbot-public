@@ -7,6 +7,7 @@ import io
 import json
 import os
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from manim import Mobject, config
@@ -15,7 +16,6 @@ from PIL import Image
 from .manim_render import BG
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stage")
-_open = []  # the running Playwright, if any
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 
 
@@ -24,25 +24,64 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-@functools.lru_cache(None)
-def _page():
-    """One browser page per video, or None if it can't start."""
-    try:
+class Painters:
+    """One browser per core, each in its own thread: a browser draws on about one core, so this is several times faster."""
+
+    def __init__(self, w, h):
         from playwright.sync_api import sync_playwright
         if not os.path.isdir(os.path.join(HERE, "node_modules", "three")):
             raise RuntimeError("three.js is not installed: npm ci --prefix pipeline/stage")
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=HERE))
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.size, self.playwright, self.me = (w, h), sync_playwright, threading.local()
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=HERE))
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.n = os.cpu_count() or 1
+        self.pool = ThreadPoolExecutor(self.n)
+        try:
+            self.everyone(self.start)
+        except Exception:
+            self.close()
+            raise
+
+    def everyone(self, job):
+        """Run job once in every thread."""
+        meet = threading.Barrier(self.n)
+        def one():
+            meet.wait()  # nobody finishes, and takes a second one, before all have started
+            job()
+        for f in [self.pool.submit(one) for _ in range(self.n)]:
+            f.result()
+
+    def start(self):
         exe = os.environ.get("CHROME_PATH")
-        play = sync_playwright().start()
-        _open.append(play)
-        browser = play.chromium.launch(args=ARGS, **({"executable_path": exe} if exe else {"channel": "chrome"}))
-        page = browser.new_page()
+        w, h = self.size
+        self.me.play = self.playwright().start()
+        browser = self.me.play.chromium.launch(args=ARGS, **({"executable_path": exe} if exe else {"channel": "chrome"}))
+        page = self.me.page = browser.new_page(viewport={"width": w, "height": h})
         page.on("pageerror", lambda e: print(f"3D stage: {e}"))
-        return page, f"http://127.0.0.1:{srv.server_address[1]}/index.html"
-    except Exception as e:
-        print(f"3D stage unavailable ({e}); flat scenes instead")
-        return None
+        page.goto(f"http://127.0.0.1:{self.srv.server_address[1]}/index.html?w={w}&h={h}")
+        page.wait_for_function("window.ready", timeout=60000)
+        self.me.built = None
+
+    def stop(self):
+        if getattr(self.me, "play", None):
+            self.me.play.stop()
+
+    def paint(self, kind, opts, state):
+        """Returns a future of the picture. A picture depends on nothing but these three."""
+        return self.pool.submit(self._paint, kind, opts, state)
+
+    def _paint(self, kind, opts, state):
+        key = json.dumps([kind, opts])
+        if key != self.me.built:
+            self.me.page.evaluate("([k, o]) => setup(k, o)", [kind, opts])
+            self.me.built = key
+        data = base64.b64decode(self.me.page.evaluate("s => draw(s)", state))
+        return np.asarray(Image.open(io.BytesIO(data)).convert("RGBA"))
+
+    def close(self):
+        self.everyone(self.stop)
+        self.pool.shutdown()
+        self.srv.shutdown()
 
 
 def glide(a, b, k):
@@ -57,41 +96,31 @@ def glide(a, b, k):
             "marks": a["marks"] + (b["marks"] - a["marks"]) * k}
 
 
-def close():
-    """Playwright keeps an event loop running in this thread, and the voice step needs to start its own."""
-    while _open:
-        _open.pop().stop()
-    _page.cache_clear()
-
-
 class Backdrop:
     """Shows show()'s picture behind everything else and dissolves from one picture to the next."""
 
-    def __init__(self, sc, page, url):
-        self.sc, self.page = sc, page
-        self.w, self.h = config.pixel_width, config.pixel_height
-        page.set_viewport_size({"width": self.w, "height": self.h})
-        page.goto(f"{url}?w={self.w}&h={self.h}")
-        page.wait_for_function("window.ready", timeout=60000)
+    def __init__(self, sc):
+        self.sc = sc
+        self.painters = Painters(config.pixel_width, config.pixel_height)
         rgb = [int(BG[i:i + 2], 16) for i in (1, 3, 5)]
-        self.blank = np.full((self.h, self.w, 4), [*rgb, 255], dtype=np.uint8)
+        self.blank = np.full((config.pixel_height, config.pixel_width, 4), [*rgb, 255], dtype=np.uint8)
         self.now = self.old = self.blank
-        self.clock, self.pose, self.built, self.cue = 0.0, None, None, (0.0, 1.0)
-        self.origin, self.last = None, {}
+        self.clock, self.pose, self.what, self.cue = 0.0, None, None, (0.0, 1.0)
+        self.origin, self.last, self.ahead = None, {}, {}
         self.mob = Mobject()
         self.mob.add_updater(self.tick)
 
     def show(self, kind, opts, pose, fade, delay=0.0):
         """pose(seconds since now) -> the state stage.js draws. pose None: back to the plain background."""
+        self.drop(self.ahead)
         self.old, self.cue, self.start = self.now, (self.clock + delay, max(fade, 1e-3)), self.clock
         self.origin = None
-        if pose and self.pose and json.dumps([kind, opts]) == self.built and "cam" in self.last:
+        if pose and self.pose and [kind, opts] == self.what and "cam" in self.last:
             self.origin, self.last_cue = self.last, self.cue
             self.cue = (self.clock - 1, 1e-3)  # no dissolve
         self.pose = pose
-        if pose and (key := json.dumps([kind, opts])) != self.built:
-            self.page.evaluate("([k, o]) => setup(k, o)", [kind, opts])
-            self.built = key
+        if pose:
+            self.what = [kind, opts]
         if self.mob not in self.sc.mobjects:  # first in line, so Manim redraws the whole frame each time
             self.sc.mobjects.insert(0, self.mob)
             self.sc._pinned.add(self.mob)
@@ -99,22 +128,36 @@ class Backdrop:
     def hide(self, fade):
         self.show(None, None, None, fade)
 
-    def shot(self, state):
-        data = base64.b64decode(self.page.evaluate("s => draw(s)", state))
-        return np.asarray(Image.open(io.BytesIO(data)).convert("RGBA"))
+    def drop(self, times):
+        for t in list(times):
+            self.ahead.pop(t)[1].cancel()
+
+    def state(self, clock):
+        """What to draw at that moment, or None while the picture hasn't started to appear."""
+        if not self.pose or clock <= self.cue[0]:
+            return None
+        state = self.pose(clock - self.start)
+        if self.origin:
+            k = min(1.0, max(0.0, (clock - self.last_cue[0]) / self.last_cue[1]))
+            state = glide(self.origin, state, k * k * (3 - 2 * k))
+        return {**state, "t": clock}
+
+    def shot(self):
+        """The picture for now. The next frames are started early, so every core has one to draw."""
+        for i in range(self.painters.n + 1):
+            clock = self.clock + i / config.frame_rate
+            if round(clock * 1000) not in self.ahead and (state := self.state(clock)):
+                self.ahead[round(clock * 1000)] = state, self.painters.paint(*self.what, state)
+        now = round(self.clock * 1000)
+        self.drop([t for t in self.ahead if t < now])
+        self.last, picture = self.ahead[now]
+        return picture.result()
 
     def tick(self, _, dt):
         self.clock += dt
         a = min(1.0, max(0.0, (self.clock - self.cue[0]) / self.cue[1]))
         a = a * a * (3 - 2 * a)
-        new = self.blank
-        if self.pose and a > 0:
-            state = self.pose(self.clock - self.start)
-            if self.origin:
-                k = min(1.0, max(0.0, (self.clock - self.last_cue[0]) / self.last_cue[1]))
-                state = glide(self.origin, state, k * k * (3 - 2 * k))
-            self.last = state
-            new = self.shot({**state, "t": self.clock})
+        new = self.shot() if self.pose and self.clock > self.cue[0] else self.blank
         if 0 < a < 1:
             new = (self.old + (new.astype(np.float32) - self.old) * a).astype(np.uint8)
         self.now = new if a > 0 else self.old
@@ -129,10 +172,9 @@ class Backdrop:
 
 def backdrop(sc):
     if not hasattr(sc, "_backdrop"):
-        sc._backdrop = None
-        if _page():
-            try:
-                sc._backdrop = Backdrop(sc, *_page())
-            except Exception as e:
-                print(f"3D stage failed to load ({e}); flat scenes instead")
+        try:
+            sc._backdrop = Backdrop(sc)
+        except Exception as e:
+            print(f"3D stage unavailable ({e}); flat scenes instead")
+            sc._backdrop = None
     return sc._backdrop
