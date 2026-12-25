@@ -111,6 +111,21 @@
       "yt_long_id": "jMBzrLFZJEo",
       "yt_short_id": "UhSdFUYqrJ4",
       "publish_at": "2026-12-26T16:00:00+00:00"
+    },
+    {
+      "slug": "100-tries-at-a-1-drop-guaranteed",
+      "title": "100 Tries at a 1% Drop. Guaranteed?",
+      "short_title": "Opened 100 Boxes, Got Nothing. Unlucky?",
+      "topic": "A 1-in-100 drop: does 100 tries guarantee it? (Only about 63%.) Use drop_chance with p 0.01.",
+      "early_trend": false,
+      "produced": "2026-12-25T12:33:13.313674+00:00",
+      "fact_check_issues": [
+        "Short, segment 7: the narration says \"We ran it 10,000 times\" and the crowd title repeats it. No such simulation was shown. The crowd scene is an illustration of the expected split, so this is a false claim, and it also states a simulated outcome as fact. The 63/37 split is correct as an expected average, so the fix is to reword it as an expectation.",
+        "All the numbers check out: 0.99^100 \u2248 0.366, so about 63% for at least one drop. The 50/90/99% thresholds of 69, 230 and 459 tries are correct. 300 tries gives about 95%. 200 tries leaves about 13% with nothing, which is roughly 1 in 7 or 8. Six dice give about 66.5%, which rounds to 67%. No other changes are needed."
+      ],
+      "yt_long_id": "CX_-ST7xxNQ",
+      "yt_short_id": "U8m9qSUbmaw",
+      "publish_at": "2026-12-27T16:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
@@ -144,9 +159,11 @@
     "math symbols band 1-17",
     "math with mr j",
     "mathematical paradox in hindi",
+    "mathew",
     "mr gee math paradox",
     "probability",
     "probability and statistics",
+    "probability and statistics engineering mathematics",
     "probability and statistics for engineers",
     "probability ap stats",
     "probability class 10",
