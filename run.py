@@ -58,7 +58,9 @@ def slugify(t):
 def sanitize(segments):
     for s in segments:
         v = s.get("visual") or {}
-        if v.get("kind") not in SCENES:
+        if v.get("kind") == "custom" and not (v.get("params") or {}).get("code"):  # it couldn't be drawn
+            v = s["visual"] = v.get("fallback") or {}
+        if v.get("kind") not in SCENES or (v["kind"] == "custom" and not (v.get("params") or {}).get("code")):
             s["visual"] = {"kind": "text", "params": {"lines": []}}
         p = s["visual"].setdefault("params", {})
         for k in ("games", "flips", "rolls"):
@@ -161,6 +163,10 @@ def produce(state, upload=True):
         print("topic:", topic, "(early trend)" if hot else "")
         script, issues = scriptgen.write_script(topic, past, model, trend)
     print("fact-check fixed:", issues)
+    missing = []
+    if not saved:  # a saved script already carries its drawing code
+        from pipeline import custom
+        missing = custom.build(script, topic, model)
     slug = slugify(script["title"])
     work = os.path.join(OUT, slug)
     os.makedirs(work, exist_ok=True)
@@ -170,7 +176,7 @@ def produce(state, upload=True):
     yaml.safe_dump(topics, open(TOPICS_PATH, "w"), allow_unicode=True)
 
     entry = {"slug": slug, "title": script["title"], "short_title": script["short"]["title"],
-             "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues}
+             "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
     if upload:
         from pipeline import youtube
         # a saved script was already reviewed as a test render, so it takes the next slot

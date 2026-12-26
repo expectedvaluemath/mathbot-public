@@ -82,7 +82,7 @@ def film(sc, draw, b, hud=None, stage=None):
     if back:
         kind, opts, state = stage
         swap = min(0.4, dur * 0.25)  # flat shapes and 3D trade places over this long
-        morphs = kind != "glass_bridge"  # flat and 3D line up, except the bridge: it just dissolves
+        morphs = kind in ("crowd", "coins", "dice", "loot_boxes")  # flat and 3D line up; the others just dissolve
         hero = hero_in(sc)
         # bars turn into figures cleanly; a curve would only tangle
         from_chart = morphs and hero is not None and any(m.get_fill_opacity() > 0 for m in hero.family_members_with_points())

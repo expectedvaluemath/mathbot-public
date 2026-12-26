@@ -27,14 +27,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 class Painters:
     """One browser per core, each in its own thread: a browser draws on about one core, so this is several times faster."""
 
-    def __init__(self, w, h):
+    def __init__(self, w, h, n=None):
         from playwright.sync_api import sync_playwright
         if not os.path.isdir(os.path.join(HERE, "node_modules", "three")):
             raise RuntimeError("three.js is not installed: npm ci --prefix pipeline/stage")
         self.size, self.playwright, self.me = (w, h), sync_playwright, threading.local()
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=HERE))
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
-        self.n = os.cpu_count() or 1
+        self.n = n or os.cpu_count() or 1
         self.pool = ThreadPoolExecutor(self.n)
         try:
             self.everyone(self.start)
@@ -58,6 +58,8 @@ class Painters:
         browser = self.me.play.chromium.launch(args=ARGS, **({"executable_path": exe} if exe else {"channel": "chrome"}))
         page = self.me.page = browser.new_page(viewport={"width": w, "height": h})
         page.on("pageerror", lambda e: print(f"3D stage: {e}"))
+        here = f"http://127.0.0.1:{self.srv.server_address[1]}/"
+        page.route(lambda url: not url.startswith(here), lambda route: route.abort())  # custom scenes stay offline
         page.goto(f"http://127.0.0.1:{self.srv.server_address[1]}/index.html?w={w}&h={h}")
         page.wait_for_function("window.ready", timeout=60000)
         self.me.built = None

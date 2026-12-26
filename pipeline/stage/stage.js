@@ -387,7 +387,465 @@ function loot({n}) {
   });
 }
 
-const build = {glass_bridge: bridge, crowd, coins, dice, loot_boxes: loot};
+// ---------------- one-object scenes: a dial, pizzas, a calculator, a hill, a rubber sheet, a pin board ----------------
+
+// text of any length on a flat card, h units tall
+function tag(text, h, color = '#e8e6e3', font = 'bold') {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), f = `${font} 80px sans-serif`;
+  g.font = f;
+  c.width = Math.ceil(g.measureText(text).width) + 16;
+  c.height = 112;
+  Object.assign(g, {font: f, fillStyle: color, textBaseline: 'middle'});
+  g.fillText(text, 8, 60);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(h * c.width / c.height, h), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false}));
+  m.renderOrder = 2;
+  return m;
+}
+
+// a dark table or floor at y = 0 under a warm lamp, seen from pos towards look
+function studio(pos, look, fov = 35) {
+  begin(fov, [.2, .4, 1.05]);
+  cam.position.set(...pos);
+  cam.lookAt(...look);
+  put(S, new THREE.PlaneGeometry(200, 200), std('#0b101c', {roughness: .9, envMapIntensity: .2}), 0, 0, 0).rotation.x = -Math.PI / 2;
+  S.fog = new THREE.Fog('#05070b', 22, 60);
+  const key = new THREE.SpotLight('#ffe9cc', 700, 0, .7, .8, 1.7), rim = new THREE.DirectionalLight('#6aa8ff', .8);
+  key.position.set(-7, 14, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -.0006;
+  rim.position.set(8, 5, -6);
+  S.add(key, key.target, rim, new THREE.HemisphereLight('#93a9d8', '#20140a', .5));
+  return key;
+}
+
+// legs and arms of person() swinging: phase in radians, amount 0 (standing) to 1
+function walk(P, phase, amount = 1) {
+  const s = Math.sin(phase) * amount;
+  P.body.position.y = .98 + .03 * Math.abs(Math.cos(phase)) * amount;
+  P.legs.forEach(([hip, shin], i) => { const k = i ? s : -s; hip.rotation.x = .55 * k; shin.rotation.x = -.5 * amount * Math.max(0, -k) - .05; });
+  P.arms.forEach(([upper, fore], i) => { upper.rotation.set((i ? -.45 : .45) * s, 0, (i ? 1 : -1) * .12); fore.rotation.x = .25; });
+}
+
+function dial({max, R: r, y, sectors, target, within, near}) {
+  wall();
+  const D = new THREE.Group(), flat = (m, z) => (m.position.z = z, m), spin = x => -x / max * 2 * Math.PI;  // values run clockwise from the top
+  D.position.y = y;
+  S.add(D);
+  put(D, new THREE.CylinderGeometry(r * 1.06, r * 1.1, .4, 96), std('#8a5a2b', {roughness: .45, metalness: .5}), 0, 0, -.25).rotation.x = Math.PI / 2;
+  put(D, new THREE.TorusGeometry(r * 1.04, .09, 20, 120), std('#c98d3c', {metalness: .8, roughness: .4, envMapIntensity: 1.2}), 0, 0, 0);
+  put(D, new THREE.CircleGeometry(r, 96), std('#141b2b', {roughness: .7}), 0, 0, 0);
+  const band = (from, to, r0, r1, mat, z) => put(D, new THREE.RingGeometry(r0, r1, Math.max(2, Math.ceil(96 * (to - from))), 1,
+    Math.PI / 2 - to * 2 * Math.PI, (to - from) * 2 * Math.PI), mat, 0, 0, z);
+  const tip = r * .85, grids = [];
+  if (sectors.length) {
+    let a = 0;
+    for (const {label: name, share, color} of sectors) {
+      band(a, a + share, 0, r * .98, std(color, {roughness: .6}), .01);
+      const mid = (a + share / 2) * 2 * Math.PI, t = tag(name, r * .2, '#ffffff');
+      const room = Math.min(r * .5, 2 * Math.PI * r * .66 * share * .85);
+      t.scale.setScalar(Math.min(1, room / t.geometry.parameters.width));
+      t.position.set(Math.sin(mid) * r * .68, Math.cos(mid) * r * .68, .03);
+      D.add(t);
+      const peg = put(D, new THREE.SphereGeometry(r * .03, 16, 12), std('#e8e6e3', {metalness: .5}), Math.sin(a * 2 * Math.PI) * r * .95, Math.cos(a * 2 * Math.PI) * r * .95, .05);
+      peg.receiveShadow = false;
+      a += share;
+    }
+  } else {
+    // marks at 1/100, 1/1000 and 1/10,000 of the dial, the finer ones only around `near`; paint() keeps them the same width on screen
+    const say = x => String(+x.toFixed(6));
+    for (let level = 0; level < (near === null ? 1 : 3); level++) {
+      const step = max / 100 / 10 ** level, mid = level ? Math.round(near / step) : 50, xs = [];
+      for (let i = mid - 50; i < mid + 50; i++) if (!level || i % 10) xs.push(i * step);
+      const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: '#b9c0cc', transparent: true}), xs.length);
+      mesh.frustumCulled = false;
+      D.add(flat(mesh, .02));
+      const texts = level ? [] : xs.filter((_, i) => i % 10 === 0).map(x => [x, tag(say(x), 1)]);
+      if (near !== null && level < 2) for (let i = Math.floor(near / step) - 3; i < Math.floor(near / step) + 5; i++)
+        if (level || i % 10) texts.push([i * step, tag(say(i * step), 1), true]);
+      for (const [, t] of texts) D.add(flat(t, .03));
+      grids.push({level, xs, mesh, texts});
+    }
+  }
+  if (target !== null) band((target - within) / max, (target + within) / max, r * .3, tip, new THREE.MeshBasicMaterial({color: '#3fcf7f', transparent: true, opacity: .55}), .015);
+  const needle = new THREE.Group(), blade = new THREE.Shape([[-.13, -r * .2], [.13, -r * .2], [0, tip]].map(p => new THREE.Vector2(...p)));
+  const metal = std('#f0a33a', {roughness: .35, metalness: .3, emissive: '#f0a33a', emissiveIntensity: .25});
+  const hand = put(needle, new THREE.ExtrudeGeometry(blade, {depth: .06, bevelEnabled: false}), metal, 0, 0, .14);
+  put(needle, new THREE.CylinderGeometry(r * .09, r * .1, .22, 40), std('#e8e6e3', {metalness: .6, roughness: .3}), 0, 0, .16).rotation.x = Math.PI / 2;
+  D.add(needle);
+  const dots = [...Array(12)].map(() => { const m = put(D, new THREE.SphereGeometry(r * .028, 16, 12), std('#3fcf7f', {emissive: '#3fcf7f', emissiveIntensity: .7})); return m; });
+  const O = new THREE.Object3D();
+  paint = st => {
+    const z = st.zoom, th = spin(st.at), k = clamp(Math.log(z) / Math.log(8));
+    needle.rotation.z = th;
+    hand.castShadow = z < 4;  // a shadow map is too coarse for a close-up
+    cam.zoom = z;
+    cam.position.set(-Math.sin(th) * tip * k, y * k + Math.cos(th) * tip * k, DIST);
+    const turn = Math.atan2(Math.sin(th), Math.cos(th));
+    cam.rotation.set(0, 0, turn * ease(Math.log(z) / Math.log(40)));  // turned so the needle points up
+    cam.updateProjectionMatrix();
+    for (const {level, xs, mesh, texts} of grids) {
+      const grow = 1 / z, shown = level ? ease((Math.log10(z) - (level === 1 ? .9 : 1.7)) / .35) : 1;
+      mesh.visible = shown > 0;
+      mesh.material.opacity = shown;
+      xs.forEach((x, i) => {
+        const a = spin(x), len = Math.min((i % 10 || level ? .045 : .08) * r, [1.5, 1, .6][level] * grow);
+        O.position.set(-Math.sin(a) * (tip + len / 2), Math.cos(a) * (tip + len / 2), 0);
+        O.rotation.z = a;
+        O.scale.set((level === 0 && i % 10 === 0 ? .05 : .028) * grow, len, 1);
+        O.updateMatrix();
+        mesh.setMatrixAt(i, O.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      for (const [x, t, close] of texts) {
+        const a = spin(x), size = close ? (tall ? .75 : .5) * grow : r * .13;
+        const show = close ? ease((Math.log10(z) - level - .75) / .25) * (level ? 1 : 1 - ease((Math.log10(z) - 1.7) / .3)) : 1 - ease(Math.log10(z) / .7);
+        const far = close ? tip + (level ? 1.5 : 2) * grow : r * .72;
+        t.visible = show > 0;
+        t.material.opacity = show;
+        t.position.set(-Math.sin(a) * far, Math.cos(a) * far, .03);
+        t.rotation.z = close ? a : 0;
+        t.scale.setScalar(size);
+      }
+    }
+    dots.forEach((m, i) => {
+      m.visible = i < st.marks.length && z < 3;
+      if (m.visible) m.position.set(-Math.sin(spin(st.marks[i])) * r * .97, Math.cos(spin(st.marks[i])) * r * .97, .08);
+    });
+  };
+}
+
+function pizza({plates, pieces}) {
+  // pieces: [term, plate, from, to] in turns of a circle
+  const cols = tall ? Math.min(2, plates) : plates, rows = Math.ceil(plates / cols), gap = 2.75;
+  const spread = tall ? Math.max(cols * 1.75, rows * 1.05) : Math.max(cols * .88, 1.75);
+  const back = tall ? 3.6 * spread + 2.5 : 3.5 * spread + 1.2;
+  studio([0, back * .86, back * .52], [0, 0, tall ? .1 : .12 * rows], 35).intensity = 380;
+  const spot = i => [((i % cols) - (Math.min(cols, plates - Math.floor(i / cols) * cols) - 1) / 2) * gap, (Math.floor(i / cols) - (rows - 1) / 2) * gap];
+  const china = std('#7d838f', {roughness: .35}), rimMat = std('#f0a33a', {roughness: .5});
+  for (let i = 0; i < plates; i++) {
+    const [x, z] = spot(i);
+    put(S, new THREE.CylinderGeometry(1.24, .95, .09, 72), china, x, .045, z);
+    put(S, new THREE.TorusGeometry(1.2, .022, 10, 90), rimMat, x, .095, z).rotation.x = Math.PI / 2;
+  }
+  const cheese = std('#f2b544', {roughness: .5}), sauce = std('#b53a1d', {roughness: .6}), crust = std('#b9752f', {roughness: .8}), meat = std('#a32a1c', {roughness: .55});
+  const slices = pieces.map(([term, plate, a0, a1]) => {
+    const g = new THREE.Group(), [x, z] = spot(plate), cut = a1 - a0 > .999 ? 0 : Math.min(.012, (a1 - a0) * .12), s = (a0 + cut / 2) * 2 * Math.PI, e = (a1 - cut / 2) * 2 * Math.PI;
+    const wedge = (r, h, mat, up) => {
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0);
+      sh.lineTo(r * Math.cos(s), r * Math.sin(s));
+      sh.absarc(0, 0, r, s, e, false);
+      const m = put(g, new THREE.ExtrudeGeometry(sh, {depth: h, bevelEnabled: false, curveSegments: 48}), mat, 0, up, 0);
+      m.rotation.x = -Math.PI / 2;
+    };
+    wedge(1.0, .07, crust, .1);
+    wedge(.93, .02, sauce, .17);
+    wedge(.9, .02, cheese, .18);
+    const edge = put(g, new THREE.TorusGeometry(.98, .075, 12, 64, e - s), crust, 0, .17, 0);
+    edge.rotation.set(-Math.PI / 2, 0, s);
+    for (let i = 0; i < 17; i++) {
+      const q = Math.sqrt((i + .6) / 17) * .78, a = i * 2.39996 % (2 * Math.PI), room = Math.asin(Math.min(1, .115 / q));
+      if (a - room > s && a + room < e) put(g, new THREE.CylinderGeometry(.095, .1, .025, 24), meat, Math.cos(a) * q, .212, -Math.sin(a) * q);
+    }
+    S.add(g);
+    return {g, x, z, term};
+  });
+  paint = st => slices.forEach(({g, x, z, term}) => {
+    const k = st.drop[term];
+    g.visible = k > 0;
+    g.position.set(x, 2.2 * (1 - k) ** 2, z + 1.2 * (1 - k) ** 2);
+    g.rotation.x = .5 * (1 - k);
+  });
+}
+
+function calculator() {
+  const key = studio(tall ? [0, 8.2, 10.6] : [0, 5.4, 6.6], [0, .35, tall ? -.3 : .1], tall ? 38 : 38);
+  key.intensity = 420;
+  const G = new THREE.Group();
+  G.rotation.x = .22;
+  G.position.y = .75;
+  S.add(G);
+  put(G, new RoundedBoxGeometry(3.7, .5, 5.2, 6, .2), std('#2b3242', {roughness: .5, metalness: .3}), 0, 0, 0);
+  put(G, new RoundedBoxGeometry(3.3, .1, 1.35, 4, .05), std('#0c1018', {roughness: .3}), 0, .25, -1.68);
+  const c = document.createElement('canvas'), ctx = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
+  c.width = 1240;
+  c.height = 460;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const lcd = put(G, new THREE.PlaneGeometry(3.1, 1.15), new THREE.MeshBasicMaterial({map: tex, toneMapped: false}), 0, .306, -1.68);
+  lcd.rotation.x = -Math.PI / 2;
+  lcd.castShadow = lcd.receiveShadow = false;
+  const names = [['sin', 'cos', 'exp', '\u00f7'], ['7', '8', '9', '\u00d7'], ['4', '5', '6', '\u2212'], ['1', '2', '3', '+'], ['C', '0', '.', '=']], keys = {};
+  names.forEach((row, j) => row.forEach((name, i) => {
+    const g = new THREE.Group(), op = i === 3, fn = j === 0 && !op;
+    const mat = std(op ? '#d98a24' : fn ? '#46607f' : '#454e61', {roughness: .5});
+    put(g, new RoundedBoxGeometry(.72, .22, .56, 4, .07), mat);
+    const t = tag(name, .36, '#ffffff');
+    t.rotation.x = -Math.PI / 2;
+    t.position.y = .115;
+    g.add(t);
+    g.position.set((i - 1.5) * .84, .32, -.62 + j * .7);
+    G.add(g);
+    keys[name] = {g, mat};
+  }));
+  let shown;
+  paint = st => {
+    for (const name in keys) {
+      const k = st.keys[name] || 0;
+      keys[name].g.position.y = .32 - .09 * k;
+      keys[name].mat.emissive.set('#f0a33a');
+      keys[name].mat.emissiveIntensity = .55 * k;
+    }
+    if (shown !== st.small + '|' + st.big) {
+      shown = st.small + '|' + st.big;
+      ctx.fillStyle = '#9fb59a';
+      ctx.fillRect(0, 0, c.width, c.height);
+      const line = (text, size, y) => {
+        ctx.font = `bold ${size}px monospace`;
+        ctx.font = `bold ${size * Math.min(1, 1150 / ctx.measureText(text).width)}px monospace`;
+        ctx.fillText(text, 1190, y);
+      };
+      Object.assign(ctx, {fillStyle: '#141c14', textAlign: 'right', textBaseline: 'middle'});
+      line(st.small, 110, 105);
+      line(st.big, 200, 305);
+      tex.needsUpdate = true;
+    }
+    G.rotation.y = .1 * Math.sin(st.t * .4);
+  };
+}
+
+function hill({n, half, heights, blindfold}) {
+  begin(tall ? 46 : 34, [.25, .4, .95]);
+  S.background = new THREE.Color('#1a2a48');
+  S.fog = new THREE.Fog('#1a2a48', 13, 30);
+  const geo = new THREE.PlaneGeometry(2 * half, 2 * half, n - 1, n - 1), pos = geo.attributes.position, tint = new THREE.Color();
+  geo.rotateX(-Math.PI / 2);
+  const lo = Math.min(...heights), hi = Math.max(...heights), colors = [];
+  const at_ = (x, z) => {  // bilinear, like the ground the person stands on in life.py
+    const u = clamp((x / half + 1) / 2) * (n - 1), w = clamp((z / half + 1) / 2) * (n - 1), i = Math.min(n - 2, Math.floor(u)), j = Math.min(n - 2, Math.floor(w));
+    const h = (a, b) => heights[b * n + a];
+    return lerp(lerp(h(i, j), h(i + 1, j), u - i), lerp(h(i, j + 1), h(i + 1, j + 1), u - i), w - j);
+  };
+  heights.forEach((h, i) => {
+    pos.setY(i, h);
+    tint.set('#17513a').lerp(new THREE.Color('#8fae55'), (h - lo) / (hi - lo)).multiplyScalar(.9 + .2 * rnd());
+    colors.push(tint.r, tint.g, tint.b);
+  });
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  put(S, geo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95}));
+  // height lines every so often, so the shape reads in the dark
+  const lines = [], lvl = (hi - lo) / 12;
+  const cross = (p, q, L) => { const k = (L - p[1]) / (q[1] - p[1]); return [lerp(p[0], q[0], k), L + .015, lerp(p[2], q[2], k)]; };
+  for (let k = 0; k < geo.index.count; k += 3) {
+    const v = [0, 1, 2].map(j => { const i = geo.index.getX(k + j); return [pos.getX(i), pos.getY(i), pos.getZ(i)]; });
+    for (let L = Math.ceil((Math.min(v[0][1], v[1][1], v[2][1]) - lo) / lvl) * lvl + lo; L < Math.max(v[0][1], v[1][1], v[2][1]); L += lvl) {
+      const hits = [[0, 1], [1, 2], [2, 0]].filter(([a, b]) => (v[a][1] < L) !== (v[b][1] < L)).map(([a, b]) => cross(v[a], v[b], L));
+      if (hits.length === 2) lines.push(...hits[0], ...hits[1]);
+    }
+  }
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+  S.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({color: '#d9e6b0', transparent: true, opacity: .28})));
+  const leaf = std('#1f6b45', {roughness: .9}), bark = std('#4a3220', {roughness: .9});
+  for (let i = 0; i < 70; i++) {  // trees only further out, clear of the walk
+    const a = rnd() * 6.28, q = lerp(5.6, half * .95, rnd()), x = Math.cos(a) * q, z = Math.sin(a) * q, s = .7 + .5 * rnd(), y = at_(x, z);
+    if (z > 3.5) continue;  // not between the camera and the person
+    put(S, new THREE.CylinderGeometry(.05 * s, .06 * s, .3 * s, 8), bark, x, y + .12 * s, z);
+    for (const [w, up] of [[.34, .5], [.26, .75], [.17, .98]]) put(S, new THREE.ConeGeometry(w * s, .42 * s, 10), leaf, x, y + up * s, z);
+  }
+  const sun = new THREE.DirectionalLight('#ffdcae', 2.6), rim = new THREE.DirectionalLight('#6aa8ff', .8);
+  sun.position.set(-8, 9, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8});
+  sun.shadow.bias = -.001;
+  rim.position.set(8, 5, -8);
+  S.add(sun, rim, new THREE.HemisphereLight('#8fb0e8', '#1a2a18', .7));
+  const P = person();
+  P.g.scale.setScalar(.62);
+  if (blindfold) put(P.head, new THREE.CylinderGeometry(.228, .228, .09, 28, 1, true), std('#e8e6e3', {side: 2}), 0, .11, 0);
+  S.add(P.g);
+  const arrowMat = c => new THREE.MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: .7});
+  const arrows = [...Array(24)].map(() => {
+    const g = new THREE.Group(), m = arrowMat('#f0a33a');
+    put(g, new THREE.CylinderGeometry(.028, .028, 1, 10), m, 0, .5, 0);
+    put(g, new THREE.ConeGeometry(.085, .22, 14), m, 0, 1.05, 0);
+    S.add(g);
+    return {g, m};
+  });
+  const steps = [...Array(60)].map(() => put(S, new THREE.SphereGeometry(.065, 14, 10), arrowMat('#f0a33a')));
+  const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+  paint = st => {
+    const [x, y, z, facing] = st.at;
+    P.g.position.set(x, y, z);
+    P.g.rotation.y = facing;
+    walk(P, st.phase, st.walking);
+    arrows.forEach(({g, m}, i) => {
+      const a = st.arrows[i];
+      g.visible = !!a && a[3] > .01;
+      if (!g.visible) return;
+      dir.set(a[0], a[2], a[1]).normalize();
+      g.position.set(x + dir.x * .12, y + .1, z + dir.z * .12);
+      g.quaternion.setFromUnitVectors(up, dir);
+      g.scale.setScalar(a[3] * 1.15);
+      m.color.set(a[4]);
+      m.emissive.set(a[4]);
+    });
+    steps.forEach((m, i) => { const q = st.trail[i]; m.visible = !!q; if (q) m.position.set(q[0], q[1] + .05, q[2]); });
+    const a = .5 + .22 * Math.sin(st.t * .16), far = lerp(tall ? 14.5 : 13, tall ? 8 : 7, st.close);
+    const aim = [lerp(0, x, .35 + .65 * st.close), lerp(.3, y + .5, .35 + .65 * st.close), lerp(0, z, .35 + .65 * st.close)];
+    cam.position.set(aim[0] + Math.sin(a) * far * .86, aim[1] + far * .5, aim[2] + Math.cos(a) * far * .86);
+    cam.lookAt(...aim);
+  };
+}
+
+function rubber_sheet({y, arrows, grid}) {
+  wall();
+  const G = new THREE.Group(), W_ = new THREE.Group();
+  G.position.set(0, y, 0);
+  S.add(G);
+  G.add(W_);
+  W_.matrixAutoUpdate = false;
+  // a face printed on the sheet makes the stretch easy to see
+  const c = document.createElement('canvas'), g = c.getContext('2d'), N = 1024, u = N / (2 * grid);
+  c.width = c.height = N;
+  g.fillStyle = '#23405f';
+  g.fillRect(0, 0, N, N);
+  g.strokeStyle = 'rgba(232,230,227,.4)';
+  for (let i = 0; i <= 2 * grid; i++) {
+    g.lineWidth = i === grid ? 7 : 3;
+    g.beginPath();
+    g.moveTo(i * u, 0); g.lineTo(i * u, N); g.moveTo(0, i * u); g.lineTo(N, i * u);
+    g.stroke();
+  }
+  g.fillStyle = 'rgba(240,163,58,.55)';
+  g.beginPath(); g.arc(N / 2, N / 2, N * .27, 0, 7); g.fill();
+  g.fillStyle = '#16283c';
+  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(N / 2 + s * N * .1, N * .43, N * .028, N * .045, 0, 0, 7); g.fill(); }
+  g.strokeStyle = '#16283c';
+  g.lineWidth = 16;
+  g.lineCap = 'round';
+  g.beginPath(); g.arc(N / 2, N * .5, N * .14, .35, Math.PI - .35); g.stroke();
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  put(W_, new THREE.BoxGeometry(2 * grid, 2 * grid, .06), new THREE.MeshStandardMaterial({map, roughness: .6, side: 2}), 0, 0, 0);
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => {
+    const k = new THREE.Group();
+    put(k, new THREE.SphereGeometry(.14, 20, 14), std('#e0a04a', {metalness: .8, roughness: .3}), 0, 0, .05);
+    S.add(k);
+    return [k, p];
+  });
+  const rods = arrows.map(() => {
+    const k = new THREE.Group(), m = std('#e8e6e3');
+    const shaft = put(k, new THREE.CylinderGeometry(.045, .045, 1, 12), m), head = put(k, new THREE.ConeGeometry(.13, .32, 16), m);
+    k.position.set(0, 0, .14);
+    G.add(k);
+    return {k, m, shaft, head};
+  });
+  const plain = new THREE.Color('#aeb3bd'), keep = new THREE.Color('#3fcf7f');
+  paint = st => {
+    const [a, b, c_, d] = st.m, s = st.size;
+    W_.matrix.set(a * s, b * s, 0, 0, c_ * s, d * s, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+    for (const [k, [x, w]] of corners) k.position.set((a * x + b * w) * grid * s, (c_ * x + d * w) * grid * s + y, 0);
+    rods.forEach(({k, m, shaft, head}, i) => {
+      const [x, w, kept] = arrows[i], X = (a * x + b * w) * s, Y = (c_ * x + d * w) * s, len = Math.hypot(X, Y);
+      k.visible = len > .02;
+      k.rotation.z = Math.atan2(Y, X) - Math.PI / 2;
+      const h = Math.min(.32 * Math.min(1, s * 1.3), len * .5);
+      shaft.scale.set(h / .32, Math.max(.01, len - h), h / .32);
+      shaft.position.y = (len - h) / 2;
+      head.scale.setScalar(h / .32);
+      head.position.y = len - h / 2;
+      m.color.copy(plain).lerp(keep, kept * st.glow);
+      m.emissive.copy(m.color);
+      m.emissiveIntensity = lerp(.05, .8, kept * st.glow);
+      m.opacity = kept ? 1 : 1 - .65 * st.glow;
+      m.transparent = true;
+    });
+  };
+}
+
+function pin_board({w, h, y, xlabel, ylabel, n, strings}) {
+  wall();
+  const G = new THREE.Group();
+  G.position.y = y;
+  S.add(G);
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = 1024;
+  g.fillStyle = '#a9743f';
+  g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = ['#8a5a2c', '#c08a52', '#6f4520', '#b57e48'][rnd() * 4 | 0];
+    g.fillRect(rnd() * 1024, rnd() * 1024, 2 + rnd() * 7, 2 + rnd() * 5);
+  }
+  const cork = new THREE.CanvasTexture(c);
+  cork.colorSpace = THREE.SRGBColorSpace;
+  put(G, new THREE.BoxGeometry(w + .7, h + .7, .2), new THREE.MeshStandardMaterial({map: cork, color: '#8f8f8f', roughness: .95}), 0, 0, -.12);
+  const oak = std('#5b3a20', {roughness: .5});
+  for (const s of [-1, 1]) {
+    put(G, new RoundedBoxGeometry(w + 1.1, .22, .4, 3, .05), oak, 0, s * (h / 2 + .42), -.05);
+    put(G, new RoundedBoxGeometry(.22, h + 1.05, .4, 3, .05), oak, s * (w / 2 + .45), 0, -.05);
+  }
+  const note = (text, x, y_, turn) => {
+    const t = tag(text, .36, '#15171d'), k = new THREE.Group(), room = (turn ? h : w) * .8 / t.geometry.parameters.width;
+    t.scale.setScalar(Math.min(1, room));
+    t.position.z = .02;
+    put(k, new THREE.BoxGeometry(t.geometry.parameters.width * t.scale.x + .2, .4, .015), std('#e6dfcb', {roughness: .9}));
+    k.add(t);
+    k.position.set(x, y_, .02);
+    k.rotation.z = turn;
+    G.add(k);
+  };
+  note(xlabel, 0, -h / 2 - .08, 0);
+  note(ylabel, -w / 2 - .08, 0, Math.PI / 2);
+  const steel = std('#c9ccd2', {metalness: .8, roughness: .3}), red = std('#d8492f', {roughness: .35});
+  const pins = [...Array(n)].map(() => {
+    const k = new THREE.Group();
+    put(k, new THREE.CylinderGeometry(.012, .012, .2, 6), steel, 0, 0, .06).rotation.x = Math.PI / 2;
+    put(k, new THREE.SphereGeometry(.11, 18, 14), red, 0, 0, .2);
+    G.add(k);
+    return k;
+  });
+  const cords = [...Array(strings)].map(() => {
+    const k = new THREE.Group(), m = std('#e8e6e3', {roughness: .7, transparent: true});
+    const rope = put(k, new THREE.CylinderGeometry(.03, .03, 1, 8), m), ends = [0, 1].map(() => put(k, new THREE.SphereGeometry(.09, 16, 12), std('#e0a04a', {metalness: .7, roughness: .3})));
+    G.add(k);
+    return {k, m, rope, ends};
+  });
+  paint = st => {
+    pins.forEach((k, i) => { const [x, y_, on] = st.pins[i]; k.visible = on > 0; k.position.set(x, y_, 1.6 * (1 - on)); });
+    cords.forEach(({k, m, rope, ends}, i) => {
+      const s = st.strings[i];
+      k.visible = !!s;
+      if (!s) return;
+      const [x0, y0, x1, y1, live] = s, z = live ? .34 : .29;
+      rope.position.set((x0 + x1) / 2, (y0 + y1) / 2, z);
+      rope.rotation.z = Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2;
+      rope.scale.set(live ? 1.3 : .6, Math.hypot(x1 - x0, y1 - y0), live ? 1.3 : .6);
+      m.color.set(live ? '#3fcf7f' : '#e8e6e3');
+      m.emissive.set('#3fcf7f');
+      m.emissiveIntensity = live ? .6 : 0;
+      m.opacity = live ? 1 : .55;
+      ends.forEach((e, j) => { e.visible = !!live; e.position.set(j ? x1 : x0, j ? y1 : y0, z); });
+    });
+  };
+}
+
+// ---------------- a scene written for one video (pipeline/custom.py) ----------------
+
+function custom({code}) {
+  const kit = {THREE, RoundedBoxGeometry, tall, W, H, wall, studio, person, walk, put, std, tag, rnd, clamp, ease, lerp, get scene() { return S; }, get camera() { return cam; }};
+  paint = new Function('kit', code)(kit);
+  if (typeof paint !== 'function') throw new Error('the code must return paint(st)');
+}
+
+const build = {glass_bridge: bridge, crowd, coins, dice, loot_boxes: loot, dial, pizza, calculator, hill, rubber_sheet, pin_board, custom};
 window.setup = (kind, opts) => {
   S?.traverse(o => { o.geometry?.dispose(); [o.material].flat().forEach(m => m?.dispose()); });
   composer?.dispose();

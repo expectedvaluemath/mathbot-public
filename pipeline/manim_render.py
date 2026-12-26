@@ -132,9 +132,11 @@ def s_equation(sc, p, b, v, rng):
 
 # imported here because life.py uses the constants above
 FLOWS = {"glass_bridge", "crowd", "coins", "dice", "loot_boxes",  # scenes that can grow out of the last one's shapes
+         "dial", "pizza", "calculator", "hill", "rubber_sheet", "pin_board", "custom",
          "bar", "drop_chance", "law_of_large_numbers", "clt_dice", "birthday"}
 
 from .life import LIFE, enter, hero_in, leave  # noqa: E402
+from . import props  # noqa: E402,F401  adds its scenes to LIFE
 
 
 def s_monty_hall(sc, p, b, v, rng):
