@@ -465,7 +465,7 @@ function dial({max, R: r, y, sectors, target, within, near}) {
       D.add(flat(mesh, .02));
       const texts = level ? [] : xs.filter((_, i) => i % 10 === 0).map(x => [x, tag(say(x), 1)]);
       if (near !== null && level < 2) for (let i = Math.floor(near / step) - 3; i < Math.floor(near / step) + 5; i++)
-        if (level || i % 10) texts.push([i * step, tag(say(i * step), 1), true]);
+        texts.push([i * step, tag(say(i * step), 1), true]);
       for (const [, t] of texts) D.add(flat(t, .03));
       grids.push({level, xs, mesh, texts});
     }
@@ -522,7 +522,7 @@ function pizza({plates, pieces}) {
   // pieces: [term, plate, from, to] in turns of a circle
   const cols = tall ? Math.min(2, plates) : plates, rows = Math.ceil(plates / cols), gap = 2.75;
   const spread = tall ? Math.max(cols * 1.75, rows * 1.05) : Math.max(cols * .88, 1.75);
-  const back = tall ? 3.6 * spread + 2.5 : 3.5 * spread + 1.2;
+  const back = tall ? 3.9 * spread + 2.5 : 3.5 * spread + 1.2;
   studio([0, back * .86, back * .52], [0, 0, tall ? .1 : .12 * rows], 35).intensity = 380;
   const spot = i => [((i % cols) - (Math.min(cols, plates - Math.floor(i / cols) * cols) - 1) / 2) * gap, (Math.floor(i / cols) - (rows - 1) / 2) * gap];
   const china = std('#7d838f', {roughness: .35}), rimMat = std('#f0a33a', {roughness: .5});
@@ -563,7 +563,7 @@ function pizza({plates, pieces}) {
 }
 
 function calculator() {
-  const key = studio(tall ? [0, 8.2, 10.6] : [0, 5.4, 6.6], [0, .35, tall ? -.3 : .1], tall ? 38 : 38);
+  const key = studio(tall ? [0, 8.2, 10.6] : [0, 6.8, 8.1], [0, tall ? .35 : 1.15, tall ? -.3 : 0], 38);
   key.intensity = 420;
   const G = new THREE.Group();
   G.rotation.x = .22;
@@ -658,7 +658,7 @@ function hill({n, half, heights, blindfold}) {
     put(S, new THREE.CylinderGeometry(.05 * s, .06 * s, .3 * s, 8), bark, x, y + .12 * s, z);
     for (const [w, up] of [[.34, .5], [.26, .75], [.17, .98]]) put(S, new THREE.ConeGeometry(w * s, .42 * s, 10), leaf, x, y + up * s, z);
   }
-  const sun = new THREE.DirectionalLight('#ffdcae', 2.6), rim = new THREE.DirectionalLight('#6aa8ff', .8);
+  const sun = new THREE.DirectionalLight('#ffdcae', 1.7), rim = new THREE.DirectionalLight('#6aa8ff', .8);
   sun.position.set(-8, 9, 3);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -699,8 +699,9 @@ function hill({n, half, heights, blindfold}) {
     steps.forEach((m, i) => { const q = st.trail[i]; m.visible = !!q; if (q) m.position.set(q[0], q[1] + .05, q[2]); });
     const a = .5 + .22 * Math.sin(st.t * .16), far = lerp(tall ? 14.5 : 13, tall ? 8 : 7, st.close);
     const aim = [lerp(0, x, .35 + .65 * st.close), lerp(.3, y + .5, .35 + .65 * st.close), lerp(0, z, .35 + .65 * st.close)];
-    cam.position.set(aim[0] + Math.sin(a) * far * .86, aim[1] + far * .5, aim[2] + Math.cos(a) * far * .86);
+    cam.position.set(aim[0] + Math.sin(a) * far * .86, aim[1] + far * .36, aim[2] + Math.cos(a) * far * .93);
     cam.lookAt(...aim);
+    cam.setViewOffset(W, H, 0, -H * (tall ? .02 : .12), W, H);  // lower in the frame: the text goes in the sky
   };
 }
 

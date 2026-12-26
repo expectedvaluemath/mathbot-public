@@ -27,10 +27,10 @@ def length(b):
     return max(0.1, b - min(0.8, b * 0.25))  # film() spends the rest on the way in
 
 
-def two_lines(v, main, sub="", color=FG):
+def two_lines(v, main, sub="", color=FG, faint=MUTED):
     g = VGroup(top(main, v, color))
     if sub:
-        t = label(sub, 28, MUTED)
+        t = label(sub, 28, faint)
         g.add(t.scale_to_fit_width(min(t.width, 8.2 if v else 12)).next_to(g[0], DOWN, buff=0.15))
     return g
 
@@ -101,7 +101,7 @@ def s_dial(sc, p, b, v, rng):
             tally = ", ".join(f"{q['label']} {sum(part(x) == k for x in done)}" for k, q in enumerate(parts))
             return two_lines(v, parts[part(done[-1])]["label"] if u >= 1 else "where will it stop?", tally if n > 1 else "", A if u >= 1 else FG)
         sub = ""
-        if target is not None:
+        if target is not None and len(done):
             hits = int((abs(done - target) <= within).sum())
             sub = f"within {within:g} of {target:g}: {hits} of {len(done)}" if within else f"exactly {target:g}: {hits} of {len(done)}"
         return two_lines(v, f"landed on {done[-1]:.6f}..." if u >= 1 else "where will it stop?", sub, A if u >= 1 else FG)
@@ -233,7 +233,7 @@ def descent(start, rate=0.55, n=40):
     out = [np.array(start, dtype=float)]
     for _ in range(n):
         g = slope(*out[-1])
-        if np.linalg.norm(g) < 0.03:
+        if np.linalg.norm(g) < 0.12:
             break
         out.append(out[-1] - rate * g)
     return np.array(out)
@@ -271,9 +271,9 @@ def s_hill(sc, p, b, v, rng):
         def hud(s):
             k = seen(s)
             if k == n and s > dur * 0.85:
-                return two_lines(v, "one spot, a slope in every direction", f"steepest: {steep:.2f}", C)
+                return two_lines(v, "one spot, a slope in every direction", f"steepest: {steep:.2f}", C, FG)
             r = rise[k - 1]
-            return two_lines(v, f"slope this way: {r:+.2f}", "uphill" if color(r) == C else "level" if color(r) == "#e8e6e3" else "downhill", color(r))
+            return two_lines(v, f"slope this way: {r:+.2f}", "uphill" if color(r) == C else "level" if color(r) == "#e8e6e3" else "downhill", color(r), FG)
     elif mode == "downhill":
         path = descent(start)
         m = len(path) - 1
@@ -298,7 +298,7 @@ def s_hill(sc, p, b, v, rng):
             i, u = at(s)
             k = i + (u >= 1)
             low = ground(*path[k])
-            return two_lines(v, "bottom reached" if k == m else f"step {k}", f"height {low - ground(*path[m]):.2f} above the bottom" if k < m else f"{m} steps, feeling only the slope", C if k == m else FG)
+            return two_lines(v, "bottom reached" if k == m else f"step {k}", f"height {low - ground(*path[m]):.2f} above the bottom" if k < m else f"{m} steps, feeling only the slope", C if k == m else FG, FG)
     else:
         state = still
 
@@ -432,7 +432,7 @@ if __name__ == "__main__":  # python -m pipeline.props
     for fn, f, x in (("sin", math.sin, math.pi), ("cos", math.cos, -3.0), ("exp", math.exp, 5.0)):
         assert abs(sum(t for _, t in terms_of(fn, x)) - f(x)) < 1e-7
     walk = [ground(*q) for q in descent((-1.0, -0.6))]
-    assert all(z < a for a, z in zip(walk, walk[1:])) and np.linalg.norm(slope(*descent((-1.0, -0.6))[-1])) < 0.03
+    assert all(z < a for a, z in zip(walk, walk[1:])) and np.linalg.norm(slope(*descent((-1.0, -0.6))[-1])) < 0.12
     assert len(kept(np.array([[2.0, 1], [1, 2]]))) == 2 and kept(np.array([[0.0, -1], [1, 0]])) == [] and len(kept(np.array([[1.0, 1], [0, 1]]))) == 1
     assert kept(2 * np.eye(2)) is None
     print("ok")
