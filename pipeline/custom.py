@@ -87,7 +87,8 @@ def _code(text):
     m = re.search(r"```(?:js|javascript)?\s*\n(.*?)```", text, re.S)
     if not m:
         raise ValueError("no code block")
-    return m.group(1)
+    whole = re.fullmatch(r"\s*(?:return\s+)?\(?(?:function\s*\w*\s*\(kit\)|\(?kit\)?\s*=>)\s*\{\n?(.*)\}\)?;?\s*", m.group(1), re.S)
+    return whole.group(1) if whole else m.group(1)  # it often sends the function itself instead of its body
 
 
 def wanted(script):
@@ -167,15 +168,16 @@ def draw(name, acts, topic, model, client):
     brief = f"Video topic: {topic}\nScene: {name}\nActs, in order:\n" + "\n".join(
         f"- {a}: {d['show']}\n  narration heard with it: {' / '.join(d['narration'])}" for a, d in acts.items())
     system = ANIMATOR + source("wall", "studio", "textured", "walk", "pizza", "hill")
-    code, notes, best = None, [], None
+    code, notes, best, pictures = None, [], None, []
     for attempt in range(ATTEMPTS):
         ask = brief + "\n\nReply with the code in one ```js block."
         if code:
-            ask += f"\n\nYour last version:\n```js\n{code}```\nProblems found in its test frames:\n" + "\n".join(f"- {x}" for x in notes) + \
+            ask += f"\n\nYour last version:\n```js\n{code}```\nProblems found in its test frames (the pictures above, if any: one row per act, tall video first, then wide):\n" + "\n".join(f"- {x}" for x in notes) + \
                    "\nFix them all and return the whole code again."
-        code = _ask(client, model, system, ask, _code)
+        code = _ask(client, model, system, [*pictures, {"type": "text", "text": ask}], _code)
         with tempfile.TemporaryDirectory() as folder:
             notes = test(code, list(acts), folder)
+            pictures = []
             if not notes:
                 pictures = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                              "data": base64.b64encode(open(os.path.join(folder, s + ".jpg"), "rb").read()).decode()}} for s in SIZES]
@@ -215,6 +217,8 @@ if __name__ == "__main__":  # python -m pipeline.custom: self-check; with a fold
         sys.exit()
     assert "PlaneGeometry" in source("wall") and source("walk").endswith("}\n")
     assert _code("Here:\n```js\nreturn 1;\n```") == "return 1;\n"
+    assert _code("```js\nfunction (kit) {\n  return 1;\n}\n```").strip() == "return 1;"
+    assert _code("```js\nkit.wall();\nreturn st => { f(st); };\n```") == "kit.wall();\nreturn st => { f(st); };\n"
     seg = lambda act, **k: {"narration": "n", "visual": {"kind": "custom", "params": {"scene": "x", "act": act, **k}}}
     w = wanted({"segments": [seg("a", show="s"), {"visual": {"kind": "bar"}}], "short": {"segments": [seg("b"), seg("a")]}})
     assert list(w["x"]) == ["a", "b"] and w["x"]["a"] == {"show": "s", "narration": ["n", "n"]}
