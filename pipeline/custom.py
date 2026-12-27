@@ -31,6 +31,7 @@ every frame: `return st => { ... }`. The page renders after paint() returns. In 
   after wall() or studio(); read them as kit.scene and kit.camera)
 - wall(): a dark wall facing the camera, lit; at z = 0 one unit is one screen unit. The frame is 9 wide x 16 high when tall, 14.2 x 8
   when wide. Keep everything inside x -4.2..4.2, y -4..4.4 when tall and x -6.5..6.5, y -2.6..2.1 when wide: text covers the rest.
+  It returns the backdrop (at z = -0.9): move it to just behind things that rest on it, or their shadows land beside them.
 - studio([x,y,z], [x,y,z], fov): a dark floor at y = 0 under a warm lamp, seen from the first point towards the second. Keep
   everything important between 25% and 75% of the frame's height, and inside its width (narrow when tall: step back).
   It returns the lamp; lower its intensity if things look washed out (its default 700 suits objects about 12 units away).
@@ -60,6 +61,7 @@ Hard rules:
   mapping, instancing (crowds, grass, bricks), light shafts, particles (dust, sparks, steam, water, their positions a formula of st),
   procedural destruction (pieces that fly by formula) or raymarching (smoke, liquid, on one small mesh). Never add one for show: each
   has to earn its place, and it all runs on a CPU, where big transparent or raymarched areas are slow.
+- Keep the picture clean: no glare, stray shadows, decoration or background objects that don't help explain the act.
 - Look: dark background, rich materials, one warm orange accent (#f0a33a), green (#3fcf7f) for the answer, rounded edges, real
   proportions, enough detail to be unmistakable. Fill the frame. Do not explain with plain boxes, bars or text.
 
