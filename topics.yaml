@@ -1,5 +1,22 @@
 - 'Roll 10 dice and add them up: why is 35 so much likelier than 60? Show real dice
   tumbling (dice), then clt_dice.'
+- 'Who decides that a team pays 1.60? How betting odds are made. Show the real bettors: 50 people bet $20 each
+  (crowd, 30 on the favorite and 20 on the underdog), $1,000 in total. Sharing it all among the winners would
+  pay 1.67x or 2.50x; the bookmaker pays 1.60x or 2.40x instead, so either way it pays out $960 and keeps $40
+  (bar). Then turn the odds back into chances: 1/1.60 + 1/2.40 = 104.2%, and the extra over 100% is the
+  bookmaker''s cut. Say that real bookmakers start from their own estimate of each team''s chance, add the cut, then move
+  the odds as money comes in. Explain only: no betting tips, no real bookmaker names, never show or mention betting sites or apps. Use the listed scenes, not custom.'
+- 'You pick the winner half the time. Why do you still lose money? Why the bookmaker wins in the long run. Show
+  the real bettors (crowd, 10 on each team): each risks $110 to win $100, so the bookmaker takes in $2,200, pays
+  back $2,100 and keeps $100 whoever wins. A bettor needs 52.4% right just to break even (110/210), so show
+  law_of_large_numbers with p 0.5 settling below that. Chance a 50/50 bettor is ahead: 38% after 10 bets, 31% after
+  100, 7% after 1,000 (bar). Be fair: a bookmaker can lose on one game when the bets are lopsided, and a few experts do beat
+  the odds; the edge wins over many bets. Explain only: no betting tips, no real bookmaker names, never show or mention betting sites or apps. Use the listed scenes, not custom.'
+- 'The better team wins 55% of its games. How often does it still lose a best-of-7? (About 39%, if games are
+  independent.) Play the series on the dial with two sectors, 55 and 45, spins 7 (playing out all seven games gives
+  the same winner as stopping at four wins), then show 100 series (crowd, 61 won and 39 lost by the better team) and
+  bar for its chance of losing a best of 1, 3, 5 and 7: 45%, 43%, 41%, 39%. Payoff: it takes a best of 269 before
+  the better team wins 95% of the time.'
 - How can a poll of just 1,000 people describe a whole country? Show the real people
   (crowd), then law_of_large_numbers.
 - Every group got better, but the total got worse. How? (Simpson's paradox.) Show the
