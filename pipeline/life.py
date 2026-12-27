@@ -8,10 +8,10 @@ import math
 
 import numpy as np
 from manim import (DOWN, LEFT, RIGHT, UP, Circle, Dot, Ellipse, FadeIn, FadeOut, Line, Polygon, ReplacementTransform,
-                   RoundedRectangle, Square, Star, Text, ValueTracker, VGroup, VMobject, always_redraw,
+                   RoundedRectangle, Square, Star, ValueTracker, VGroup, VMobject, always_redraw,
                    interpolate_color, ManimColor, rate_functions)
 
-from .manim_render import A, B, BG, C, FG, FLOWS, FONT, L_TOP, MUTED, OUT, V_TOP
+from .manim_render import A, B, BG, C, FG, FLOWS, L_TOP, MUTED, OUT, T, V_TOP
 from .stage3d import backdrop
 
 GLASS, SUIT, SKIN = "#8fd3ff", "#2fa58c", "#e9c9a8"
@@ -19,7 +19,7 @@ GLASS, SUIT, SKIN = "#8fd3ff", "#2fa58c", "#e9c9a8"
 
 @functools.lru_cache(512)
 def _text(s, size, color):
-    return Text(s, font=FONT, font_size=size, color=color)
+    return T(s, size, color)
 
 
 def label(s, size=34, color=FG):
@@ -471,7 +471,7 @@ def s_crowd(sc, p, b, v, rng):
             for (name, c), (x, pts), col in zip(groups, sorted_, cols):
                 t_ = VGroup(label(f"{c:,}", 36, col), label(name, 26, FG)).arrange(DOWN, buff=0.1)
                 t_.scale_to_fit_width(min(t_.width, room))
-                g[1].add(t_.move_to([x, mid[1] - h / 2 - 0.15, 0]).set_opacity(k))
+                g[1].add(t_.move_to([x, mid[1] - h / 2 - 0.15, 0]).fade(1 - k))
         # neighbours of a tiny group: push labels apart so they never overlap
         labs = g[1][1:] if note else g[1]
         for a, z in zip(labs, labs[1:]):

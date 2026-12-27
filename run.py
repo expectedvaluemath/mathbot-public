@@ -118,7 +118,11 @@ def make_videos(script, workdir, silent=False):
         print(f"rendered {mp4} ({sum(durs):.0f}s)")
     results["thumb"] = os.path.join(workdir, "thumb.png")
     try:
-        render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"], results.get("long_clean", results["long"]))
+        clip, seg = results.get("long_clean", results["long"]), render.thumb_segment(script["segments"])
+        if seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
+            from pipeline import manim_render
+            clip = manim_render.render([seg], [8], os.path.join(workdir, "subject.mp4"), "long", 5, plain=True)
+        render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"], clip)
     except Exception as e:  # never lose a video over its thumbnail
         print("thumbnail frame failed, text only:", e)
         render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"])
