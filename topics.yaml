@@ -1,3 +1,9 @@
+- 'Tie 100 strings together, end to end at random: how many loops do you get? (On average
+  about 3.3, the sum of 1/(2k-1) for k = 1..100.) Act it out with the strings, then let a
+  simulation settle on the average.'
+- 'Two candidates, one wins 60 votes to 40. As the votes are counted one by one, what are the
+  odds the winner leads the whole way? (Ballot problem: (60-40)/(60+40) = 20%.) Show the count,
+  then a simulation.'
 - After 5 heads in a row, is tails due? Use law_of_large_numbers to show coins have
   no memory.
 - 'Roll 10 dice and add them up: why is 35 so much likelier than 60? Use clt_dice.'
