@@ -1,0 +1,9 @@
+follow-ups: "The Core of Calculus 1 Is ONE Trick" took off (1019 views, usual 175)
+claude: stop=end_turn, 2381 output tokens
+follow-ups: why it worked: The Short promised that a course people dread comes down to ONE idea, and then delivered it. Viewers got an aha in under a minute. Each concept visibly grew out of the last on the same graph, so it felt like understanding rather than a lecture. The pull was 'something that seems hard has a simple secret core', shown as one continuous picture. The topic was only the vehicle. Follow-ups should give the same click of 'oh, that's why', about an everyday thing, with one clear picture.
+follow-ups queued:
+- You roll a die until every face 1 to 6 has shown up. How many rolls does it take on average? About 14.7, and the last missing face alone takes 6 rolls on average. Show real dice tumbling (dice, a few rolls), then a bar of the average wait for the 1st to 6th new face: 1, 1.2, 1.5, 2, 3, 6 (the same idea as completing a sticker album).
+- Flip a fair coin until you see either HH or HT. You pick HH and a friend picks HT: who wins the race, and by how much? Your friend wins 3 times in 4, because HH only wins if the first two flips are heads. Show real flips landing one by one (coins, flips 10), then a bar of the two win chances: 25% and 75%. Add that HH takes 6 flips on average to appear and HT only 4.
+- A bank pays 100% interest a year on $1. Pay it once and you get $2. Could you get rich by having it paid more often? Monthly gives $2.61, daily $2.71, every second still under $2.72, because the limit is e. Show the calculator pressing exp(1) = 2.718, then a bar of the payouts for yearly, monthly, daily and 'every second' (2.00, 2.61, 2.71, 2.72).
+claude: stop=end_turn, 8608 output tokens
+claude: stop=end_turn, 1460 output tokens
