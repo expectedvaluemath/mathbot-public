@@ -422,6 +422,31 @@ function studio(pos, look, fov = 35) {
   return key;
 }
 
+// Surface detail worked out per pixel from the position on the object, so it stays sharp at any distance. bump: how deep the
+// relief is, scale: how fine. paint (GLSL, optional) may change `col` using n (noise 0..1), p (position) and steep (0 flat, 1 wall).
+function textured(mat, bump, scale, paint = '') {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec3 vUp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vUp = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vAt; varying vec3 vUp;
+      float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+        return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+          mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      float fbm(vec3 p) { return .5 * n3(p) + .3 * n3(p * 2.1) + .2 * n3(p * 4.3); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec3 p = vAt, col = diffuseColor.rgb; float n = fbm(p * float(${scale})), steep = 1. - normalize(vUp).y; ${paint} diffuseColor.rgb = col; }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float b = fbm(vAt * float(${scale})) * float(${bump});
+          vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px);
+          float det = dot(px, r1);
+          normal = normalize(abs(det) * normal - sign(det) * (dFdx(b) * r1 + dFdy(b) * r2)); }`);
+  };
+  mat.customProgramCacheKey = () => [bump, scale, paint].join();
+  return mat;
+}
+
 // legs and arms of person() swinging: phase in radians, amount 0 (standing) to 1
 function walk(P, phase, amount = 1) {
   const s = Math.sin(phase) * amount;
@@ -531,7 +556,8 @@ function pizza({plates, pieces}) {
     put(S, new THREE.CylinderGeometry(1.24, .95, .09, 72), china, x, .045, z);
     put(S, new THREE.TorusGeometry(1.2, .022, 10, 90), rimMat, x, .095, z).rotation.x = Math.PI / 2;
   }
-  const cheese = std('#f2b544', {roughness: .5}), sauce = std('#b53a1d', {roughness: .6}), crust = std('#b9752f', {roughness: .8}), meat = std('#a32a1c', {roughness: .55});
+  const cheese = textured(std('#eda93a', {roughness: .42}), .05, 9, 'col = mix(col, vec3(.55, .2, .04), smoothstep(.56, .74, n) * .75);'), sauce = std('#b53a1d', {roughness: .6}), crust = textured(std('#b06a28', {roughness: .8}), .06, 7, 'col = mix(col, vec3(.2, .08, .03), smoothstep(.5, .75, n) * .7);'),
+    meat = textured(std('#8f2015', {roughness: .45}), .02, 22, 'col *= .7 + .6 * n;');
   const slices = pieces.map(([term, plate, a0, a1]) => {
     const g = new THREE.Group(), [x, z] = spot(plate), cut = a1 - a0 > .999 ? 0 : Math.min(.012, (a1 - a0) * .12), s = (a0 + cut / 2) * 2 * Math.PI, e = (a1 - cut / 2) * 2 * Math.PI;
     const wedge = (r, h, mat, up) => {
@@ -621,7 +647,7 @@ function calculator() {
 function hill({n, half, heights, blindfold}) {
   begin(tall ? 46 : 34, [.25, .4, .95]);
   S.background = new THREE.Color('#1a2a48');
-  S.fog = new THREE.Fog('#1a2a48', 13, 30);
+  S.fog = new THREE.Fog('#1a2a48', 13, 26);
   const geo = new THREE.PlaneGeometry(2 * half, 2 * half, n - 1, n - 1), pos = geo.attributes.position, tint = new THREE.Color();
   geo.rotateX(-Math.PI / 2);
   const lo = Math.min(...heights), hi = Math.max(...heights), colors = [];
@@ -637,7 +663,31 @@ function hill({n, half, heights, blindfold}) {
   });
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  put(S, geo, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95}));
+  // grass where the ground is gentle, bare earth and rock where it is steep
+  put(S, geo, textured(new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95}), .12, 3.2,
+    `col *= .65 + .7 * n;
+     float rough = steep + .25 * (n - .5);
+     col = mix(col, vec3(.13, .085, .045) * (.6 + .9 * n), smoothstep(.13, .2, rough));
+     col = mix(col, vec3(.17, .165, .16) * (.5 + 1.1 * n), smoothstep(.2, .27, rough));`));
+  const blade = new THREE.BufferGeometry(), many = 45000, O = new THREE.Object3D(), green = new THREE.Color();
+  blade.setAttribute('position', new THREE.Float32BufferAttribute([-.018, 0, 0, .018, 0, 0, .012, .12, .03, .018, 0, 0, -.018, 0, 0, .012, .12, .03], 3));  // both sides: a two-sided material would light the back from below
+  blade.setAttribute('normal', new THREE.Float32BufferAttribute(Array(6).fill([0, 1, 0]).flat(), 3));  // lit like the ground it stands on
+  const grass = new THREE.InstancedMesh(blade, std('#ffffff', {roughness: .9}), many);
+  let grown = 0;
+  for (let i = 0; i < many; i++) {
+    const a = rnd() * 6.28, q = half * .95 * rnd() ** .7, x = Math.cos(a) * q, z = Math.sin(a) * q, y = at_(x, z);
+    const lean = Math.hypot(at_(x + .1, z) - y, at_(x, z + .1) - y) / .1;
+    if (rnd() < (lean - .35) * 3) continue;
+    O.position.set(x, y - .01, z);
+    O.rotation.y = rnd() * 6.28;
+    O.scale.setScalar(.6 + .8 * rnd());
+    O.updateMatrix();
+    grass.setMatrixAt(grown, O.matrix);
+    grass.setColorAt(grown++, green.set('#2c5a26').lerp(new THREE.Color('#7d9a45'), clamp((y - lo) / (hi - lo)) * .7 + .3 * rnd()));
+  }
+  grass.count = grown;
+  grass.receiveShadow = true;
+  S.add(grass);
   // height lines every so often, so the shape reads in the dark
   const lines = [], lvl = (hi - lo) / 12;
   const cross = (p, q, L) => { const k = (L - p[1]) / (q[1] - p[1]); return [lerp(p[0], q[0], k), L + .015, lerp(p[2], q[2], k)]; };
@@ -841,7 +891,7 @@ function pin_board({w, h, y, xlabel, ylabel, n, strings}) {
 // ---------------- a scene written for one video (pipeline/custom.py) ----------------
 
 function custom({code}) {
-  const kit = {THREE, RoundedBoxGeometry, tall, W, H, wall, studio, person, walk, put, std, tag, rnd, clamp, ease, lerp, get scene() { return S; }, get camera() { return cam; }};
+  const kit = {THREE, RoundedBoxGeometry, tall, W, H, wall, studio, person, walk, put, std, textured, tag, rnd, clamp, ease, lerp, get scene() { return S; }, get camera() { return cam; }};
   paint = new Function('kit', code)(kit);
   if (typeof paint !== 'function') throw new Error('the code must return paint(st)');
 }

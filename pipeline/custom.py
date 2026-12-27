@@ -36,6 +36,8 @@ every frame: `return st => { ... }`. The page renders after paint() returns. In 
   It returns the lamp; lower its intensity if things look washed out (its default 700 suits objects about 12 units away).
 - put(parent, geometry, material, x, y, z): adds a mesh with shadows and returns it. std(color, options): a standard material;
   colors look brighter once lit, so pick darker ones than you want to see, and never pure white for large areas
+- textured(std(...), bump, scale, glsl): gives a material relief and stains worked out per pixel; bump is the depth, scale the fineness.
+  glsl may change `vec3 col` using n (noise 0..1), p (vec3 position on the object) and steep (0 flat ground, 1 a wall: slope mapping)
 - tag(text, height, color): a flat card with text. Use it for short labels on the objects only
 - person(): {g, body, head, arms, legs}, about 1.95 tall, feet at g's origin, facing -z; walk(person, phase, amount) poses it
 - rnd(): the only random numbers you may use, and only while building. clamp, ease (0..1 smoothed), lerp
@@ -48,6 +50,11 @@ Hard rules:
 - Same objects, place and camera style in every act, and an act begins where the one before it in the list ends, so they flow together.
 - Counts, sizes and numbers must be exactly those in the description, or computed in the code. Never invent a result.
 - No network, images or fonts. Under 150,000 triangles; use InstancedMesh for more than 50 of anything. No extra lights with shadows.
+- Techniques. Shadow maps, image-based lighting and physically based materials are already on. When, and only when, it makes this subject
+  more convincing or easier to follow, also use: procedural modelling (build shapes from curves and noise), displaced geometry, slope
+  mapping, instancing (crowds, grass, bricks), light shafts, particles (dust, sparks, steam, water, their positions a formula of st),
+  procedural destruction (pieces that fly by formula) or raymarching (smoke, liquid, on one small mesh). Never add one for show: each
+  has to earn its place, and it all runs on a CPU, where big transparent or raymarched areas are slow.
 - Look: dark background, rich materials, one warm orange accent (#f0a33a), green (#3fcf7f) for the answer, rounded edges, real
   proportions, enough detail to be unmistakable. Fill the frame. Do not explain with plain boxes, bars or text.
 
@@ -59,7 +66,8 @@ order listed, from the start to the end of the act. The first sheet is the verti
 above the animation, captions and voice are added later; don't ask for them.
 Judge only what you can see. Report a problem if: the thing isn't recognizable at a glance; an act doesn't show what its description
 or its narration says, or a count or number is wrong; something important is cut off, hidden, floating, passing through something
-else, tiny, too dark or washed out; the motion isn't visible; it is made of plain boxes where a real object was asked for.
+else, tiny, too dark or washed out; the motion isn't visible; it is made of plain boxes where a real object was asked for;
+an effect (particles, light shafts, smoke, debris) is there for show or hides the subject.
 Return ONLY JSON: {"problems": [str] (concrete and fixable, worst first, [] if it looks good),
 "usable": bool (could it go in the video as it is: recognizable, correct and not misleading, even if it could be prettier)}"""
 
@@ -147,7 +155,7 @@ def draw(name, acts, topic, model, client):
     from .scriptgen import _ask
     brief = f"Video topic: {topic}\nScene: {name}\nActs, in order:\n" + "\n".join(
         f"- {a}: {d['show']}\n  narration heard with it: {' / '.join(d['narration'])}" for a, d in acts.items())
-    system = ANIMATOR + source("wall", "studio", "walk", "pizza", "hill")
+    system = ANIMATOR + source("wall", "studio", "textured", "walk", "pizza", "hill")
     code, notes, best = None, [], None
     for attempt in range(ATTEMPTS):
         ask = brief + "\n\nReply with the code in one ```js block."
