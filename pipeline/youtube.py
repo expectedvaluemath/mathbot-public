@@ -49,7 +49,7 @@ def set_thumbnail(vid, path, yt=None):
 def shorts_info(ids):
     """{id: {"views", "secs"}} for those that are public."""
     from .trends import _secs
-    items = client().videos().list(part="statistics,status,contentDetails", id=",".join(ids[-50:])).execute()["items"]
+    items = client().videos().list(part="statistics,status,contentDetails", id=",".join(ids)).execute()["items"]
     return {i["id"]: {"views": int(i["statistics"].get("viewCount", 0)), "secs": _secs(i["contentDetails"]["duration"])}
             for i in items if i["status"]["privacyStatus"] == "public"}
 
@@ -64,6 +64,11 @@ def still_watching(video_id, secs, start, end, at=3):
         return float(min(rows, key=lambda r: abs(r[0] * secs - at))[1]) if rows and secs else None
     except Exception:
         return None
+
+
+def views(ids):
+    """{id: view count} for the ones that are public (up to 50 ids)."""
+    return {k: v["views"] for k, v in shorts_info(ids).items()}
 
 
 def is_public(video_id):
