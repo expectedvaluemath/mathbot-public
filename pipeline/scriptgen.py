@@ -179,11 +179,17 @@ structure and pacing. Express the style with our own visuals catalog and look; n
 wording. A trend never overrides the clarity or TITLES rules above."""
 
 
+NOTES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "style_notes.md")
+
+
 def write_script(topic, past_titles, model, trends=""):
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    # what the weekly competitor review found working; follow it unless it breaks the clarity or TITLES rules
+    notes = open(NOTES).read() if os.path.exists(NOTES) else ""
     script = _ask(client, model, SYSTEM,
                   f"Topic: {topic}\nPrevious video titles (don't repeat their angle): {past_titles[-30:]}"
-                  + (TRENDS.format(trends) if trends else ""))
+                  + (TRENDS.format(trends) if trends else "")
+                  + (f"\n\nApply these house style notes (newest first matters most):\n{notes}" if notes else ""))
     # The checker sends back only its fixes, not a full copy of the script: far fewer output tokens.
     checked = _ask(client, model, CHECK, json.dumps(script, separators=(",", ":")))
     return _apply(script, checked.get("fixes", [])), checked.get("issues", [])
