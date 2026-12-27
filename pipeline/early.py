@@ -144,7 +144,7 @@ def pick(flagged, past_titles, model):
                "with animated simulations. From the items below, which are rising fast right now, choose the ONE that "
                "would make a strong video for this channel while interest is still climbing, or none. Only choose it if "
                "the math is real, there is a real thing viewers can watch act it out, and it is explainable with these visuals "
-               "(custom can draw a thing that isn't listed):\n" + CATALOG +
+               "(strongly prefer a listed scene that shows the real thing; custom can try to draw another, but may fail):\n" + CATALOG +
                "\nSkip news with no math in it, homework help, memes, and anything we've already covered. Frame the topic "
                "as a puzzle, paradox or surprising question, and name the real thing to show. "
                'Return ONLY JSON {"topic": str or null, "why": str}',

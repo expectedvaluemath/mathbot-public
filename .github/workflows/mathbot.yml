@@ -67,7 +67,7 @@ jobs:
       - name: Save test video to the test-output branch
         if: inputs.test
         run: |  # plain files are easier to grab than the artifact zip
-          mkdir /tmp/t && cp out/*/*.mp4 out/*/script.json out/*/trends.txt /tmp/t/ 2>/dev/null || true
+          mkdir /tmp/t && cp out/*/*.mp4 out/*/script.json out/*/trends.txt out/drawn/*.jpg /tmp/t/ 2>/dev/null || true
           cd /tmp/t && git init -q -b test-output-${{ github.run_id }} && git add -A
           git -c user.name=mathbot -c user.email=mathbot@users.noreply.github.com commit -qm "test render"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-output-${{ github.run_id }}
