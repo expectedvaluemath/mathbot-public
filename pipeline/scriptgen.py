@@ -20,8 +20,14 @@ Rules:
   guarantee it?" or "A test is 90% accurate and you test positive. Are you sick?". No math
   vocabulary (derivative, matrix, theorem...) in the first sentence. Never open with a greeting, the
   channel name, a definition, or "In this video".
-- The first segment's visual must already be moving: a real-life scene if one fits, else a simulation or graph,
-  never a "title" card.
+- THE FIRST FRAME EXPLAINS ITSELF, in the long video and the short. Most viewers decide within a second, often with the
+  sound off, so someone who sees only the opening frame must be able to say what the thing is and what is being asked.
+  The first visual shows the exact thing the question is about, large, with something happening right away (a coin
+  lands, a pane shatters, a needle spins): a real-life scene if one fits, else a simulation or graph, never a "title"
+  card. A crowd that opens a video has at most about 60 figures, so they read as people. The question on screen (the short's "hook", and the long video's first "header") names that
+  thing and what's at stake, so it makes sense on its own: "18 glass steps. Cross by luck?", not "Could you do it?".
+  The first sentence is short (about 12 words at most) and describes what is on screen; the question is asked by the
+  second or third sentence. Never spend the opening on background.
 - SHOW THE REAL THING. Explain with the real-life scenes in the catalog whenever one can act out what the line
   says: if the video is about crossing glass panes, the viewer watches someone jump and a pane shatter. The scene must be
   the video's actual subject, not a stand-in: a video about a dial shows a dial, one about a coastline shows a coast. When
@@ -75,7 +81,8 @@ Rules:
   scenes show the numbers.
 - Long-video segments may set "header" (the Short's hook already fills that spot): a short line pinned to the top of the screen until a later segment changes it.
   Use the key formula in mathtext between dollar signs (e.g. "$P(A|B) = \\frac{P(B|A)P(A)}{P(B)}$") or a
-  2-4 word concept name ("birthday paradox"). Set it on the first segment and only change it when the idea changes.
+  2-4 word concept name ("birthday paradox"). On the first segment it is instead the video's question in 3-8 plain words,
+  ending in "?" (see THE FIRST FRAME). Replace it once the answer gets going, then only when the idea changes.
 - Each segment = one narration line (1-3 sentences) + one visual from this catalog
   (use the exact kind names and params):
 """ + CATALOG + """
@@ -85,7 +92,7 @@ Return ONLY JSON:
  "thumb_text": str (2-5 words for the thumbnail: the boldest claim or number, not the title repeated),
  "description": str (3-5 sentences + 3 hashtags),
  "tags": [str],
- "segments": [{"narration": str, "header": str (optional), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)},
+ "segments": [{"narration": str, "header": str (the question on the first segment, optional after), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)},
                "thumb": true (on exactly ONE segment: the one whose visual shows the thing the title is about, for the thumbnail; never a chart)}],   // 12-20 segments, ~4-7 min
  "short": {"title": str (per the TITLES rule, worded differently from the long title),
            "hook": str (3-8 words, the question pinned on screen),
@@ -98,6 +105,8 @@ CHECK = """You are a strict math editor. Check this video script for:
 """ + CATALOG + """
 Also flag and fix anything a first-time viewer would find confusing: a step that isn't explained, the
 puzzle not stated in full at the start, or a line that starts mid-sentence.
+Look at the opening of the long video and of the short as someone who sees one frame without sound: the first visual and the
+question on screen (first "header", or "hook") must together say what the thing is and what is being asked. Fix them if not.
 If the subject of the video is a real thing but the visuals show something generic (boxes, bars, a crowd) in its place, replace them
 with its scene from the catalog, or with "custom".
 Leave on purpose: real-life scenes used where a chart could also work; the short's first visual is a moving scene
