@@ -6,6 +6,7 @@ import textwrap
 import tempfile
 
 import numpy as np
+from .render import LEAD
 from .scenes import FIELDS, FUNCS, FUNCS3, SERIES, TAYLOR0
 from manim import (DEGREES, DOWN, IN, LEFT, RIGHT, UP, ApplyMatrix, Arrow, ArrowVectorField, Axes, Circle, Create,
                    DashedLine, Dot, Dot3D, FadeIn, FadeOut, Flash, GrowArrow, GrowFromCenter, GrowFromEdge,
@@ -107,7 +108,7 @@ def header_line(text):
         except Exception:  # mathtext can't parse it: show it as text instead of crashing
             m = T(text.strip("$"), 38)
     else:
-        m = T(text, 34)
+        m = T(text, 42, A) if text.endswith("?") else T(text, 34)  # the video's question looks like the Short's
     m.scale_to_fit_width(min(m.width, 12))
     return m.to_edge(UP, buff=0.3)
 
@@ -910,7 +911,8 @@ SCENES = {"title": s_title, "text": s_text, "equation": s_equation, "monty_hall"
 
 
 def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", header=""):
-    """Silent video whose segment timing matches `durations` exactly."""
+    """Silent video whose segment timing matches `durations` exactly, after LEAD extra seconds at the start."""
+    durations = [durations[0] + LEAD, *durations[1:]]
     vertical = fmt == "vertical"
     rng = np.random.default_rng(seed)
 
@@ -919,8 +921,9 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
             if brand and vertical:  # long videos already show the channel; Shorts get reposted
                 self.add_fixed_in_frame_mobjects(T(brand, 22, "#3e434d").to_edge(DOWN, buff=0.35))
             if header:  # the Short's question stays pinned above the animation, so it works with the sound off
-                h = VGroup(*[T(l, 42, A) for l in textwrap.wrap(header, 29)]).arrange(DOWN, buff=0.2).move_to(UP * 6.5)
-                self.add_fixed_in_frame_mobjects(h.scale_to_fit_width(min(h.width, 8.2)))
+                h = VGroup(*[T(l, 42, A) for l in textwrap.wrap(header, 34 if len(header) <= 34 else max(20, len(header) // 2 + 4))])
+                h.arrange(DOWN, buff=0.2)  # one line if it fits, else two even ones, never a single word left over
+                self.add_fixed_in_frame_mobjects(h.scale_to_fit_width(min(h.width, 8.2)).next_to(UP * 6.15, UP, buff=0))
             prog = VGroup()
             if not vertical:  # chapter strip: one dot per segment (Shorts skip it so the loop seam stays invisible)
                 prog = VGroup(*[Dot(radius=0.07, color=MUTED, fill_opacity=0.35) for _ in segments]) \

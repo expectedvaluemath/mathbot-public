@@ -55,6 +55,8 @@ Hard rules:
 - Compose tall and wide separately: when tall, stack things or show fewer of them, larger. Don't shrink or crop the wide picture.
 - If the narration asks a question, don't show or label its answer.
 - Acts last 3 to 12 seconds. Something meaningful must move during most of each act, eased, and it must be finished by u = 0.9.
+- Any act can open the video: at u = 0 its main object is already in view, large and recognizable, and it starts to move at once.
+  Never begin with an empty place that the subject enters later.
 - Same objects, place and camera style in every act, and an act begins where the one before it in the list ends, so they flow together.
 - Counts, sizes and numbers must be exactly those in the description, or computed in the code. Never invent a result.
 - No network, images or fonts. Under 150,000 triangles; use InstancedMesh for more than 50 of anything. No extra lights with shadows.
@@ -79,7 +81,7 @@ order listed, from the start to the end of the act. The first sheet is the verti
 above the animation, captions and voice are added later; don't ask for them.
 Judge only what you can see. Report a problem if: the thing isn't recognizable at a glance; an act doesn't show what its description
 or its narration says, or a count or number is wrong; something important is cut off, hidden, floating, passing through something
-else, tiny, too dark or washed out; the motion isn't visible; it is made of plain boxes where a real object was asked for;
+else, tiny, too dark or washed out; the main object is missing from the first picture of an act; the motion isn't visible; it is made of plain boxes where a real object was asked for;
 it is really a chart or a timeline; text or the main objects would be hard to make out on a phone; it gives away the answer to
 a question its narration is still asking;
 an effect (particles, light shafts, smoke, debris) is there for show or hides the subject.

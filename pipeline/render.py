@@ -12,6 +12,7 @@ from .scenes import SCENES, BG, FG
 
 FORMATS = {"long": (1920, 1080), "vertical": (1080, 1920)}
 PAD = 0.35  # seconds of breathing room after each line
+LEAD = 1.5  # seconds manim_render plays before the video starts; finalize() cuts them off, so frame one is a full, moving scene
 
 
 def caption_chunks(narration, words_per_chunk=7):
@@ -188,7 +189,8 @@ def make_ass(segments, durations, fmt, path, pad=PAD):
         chunks = caption_chunks(seg["narration"], 4)
         speech = max(0.1, dur - pad)
         for c, (a, b) in zip(chunks, chunk_times(chunks, seg.get("_words"), speech)):
-            pop = r"{\fad(80,0)}"  # quiet fade-in, no bounce
+            first = t0 == 0 and c is chunks[0]  # on screen from the very first frame
+            a, pop = (0, "") if first else (a, r"{\fad(80,0)}")  # quiet fade-in, no bounce
             lines.append(f"Dialogue: 0,{_ts(t0 + a)},{_ts(t0 + b)},Cap,,0,0,0,,{pop}{c}\n")
         t0 += dur
     open(path, "w").write("".join(lines))
@@ -234,12 +236,15 @@ def finalize(video, voice_wav, music, segments, durations, fmt, out_mp4, music_v
     make_ass(segments, durations, fmt, os.path.join(d, f"{fmt}.ass"), pad)
     total = sum(durations)
     fi, fo = (0.05, 0.05) if fmt == "vertical" else (1.5, 2.5)  # Shorts loop: no audible fade at the seam
-    fc = (f"[0:v]ass={fmt}.ass[v];"
+    # Shorts replay: melt the end into the opening frame instead of dipping to black
+    loop = ("split[x][y];[y]trim=end_frame=1,loop=-1:1,setpts=N/FRAME_RATE/TB,format=yuva420p,"
+            f"fade=t=in:st={max(0, total - 0.3):.2f}:d=0.27:alpha=1[y];[x][y]overlay=shortest=1," if fmt == "vertical" else "")
+    fc = (f"[0:v]{loop}ass={fmt}.ass[v];"
           f"[2:a]volume={music_volume},afade=t=in:d={fi},afade=t=out:st={max(0, total - fo):.2f}:d={fo}[m];"
           "[1:a]asplit=2[vo][sc];[m][sc]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=500[md];"
           "[vo][md]amix=inputs=2:duration=first:normalize=0,"
           "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")  # YouTube/IG play at -14 LUFS: match it so nothing gets turned down
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.abspath(video), "-i", os.path.abspath(voice_wav),
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(LEAD), "-i", os.path.abspath(video), "-i", os.path.abspath(voice_wav),
                     "-stream_loop", "-1", "-i", os.path.abspath(music), "-filter_complex", fc,
                     "-map", "[v]", "-map", "[a]", "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "slow",
                     "-tune", "animation", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p",
@@ -253,4 +258,10 @@ if __name__ == "__main__":
     assert chunk_times(ch, [0.1, 0.4, 0.6, 0.9, 1.8, 2.0], 2.4) == [(0.1, 1.8), (1.8, 2.4)]  # waits out the pause
     assert chunk_times(ch, None, 3.0) == [(0.0, 2.0), (2.0, 3.0)]
     assert chunk_times(ch, [0.2, 1.0, 2.0], 3.0)[1][0] == 2.0  # fewer voice words than text words
+    import os
+    import tempfile
+    p = os.path.join(tempfile.mkdtemp(), "a.ass")
+    make_ass([{"narration": "one two three four five six seven", "_words": [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4]}] * 2, [2.0, 2.0], "long", p)
+    starts = [l.split(",")[1] for l in open(p) if l.startswith("Dialogue")]
+    assert starts == ["0:00:00.00", "0:00:01.00", "0:00:02.20", "0:00:03.00"]  # only the video's first caption is early
     print("ok")
