@@ -46,6 +46,12 @@ def set_thumbnail(vid, path, yt=None):
         return False
 
 
+def views(ids):
+    """{id: view count} for the ones that are public (up to 50 ids)."""
+    items = client().videos().list(part="statistics,status", id=",".join(ids)).execute().get("items", [])
+    return {i["id"]: int(i["statistics"].get("viewCount", 0)) for i in items if i["status"]["privacyStatus"] == "public"}
+
+
 def is_public(video_id):
     """False if you deleted it or kept it private during review."""
     items = client().videos().list(part="status", id=video_id).execute().get("items", [])

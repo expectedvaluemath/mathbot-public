@@ -156,6 +156,9 @@ def produce(state, upload=True):
     print("trending in niche (topics, hooks, styles):\n" + (trend or "(none)"))
     past = [v["title"] for v in state["videos"]]
     topics = yaml.safe_load(open(TOPICS_PATH)) or []
+    if not saved and not os.environ.get("TOPIC") and CFG.get("follow_ups", {}).get("enabled"):
+        from pipeline import followups
+        followups.add(CFG["follow_ups"], state, topics, model)
     hot = None
     if not saved and not os.environ.get("TOPIC") and CFG.get("early_trends", {}).get("enabled"):
         from pipeline import early
@@ -168,7 +171,8 @@ def produce(state, upload=True):
     else:
         topic = os.environ.get("TOPIC") or hot or (topics.pop(0) if topics else scriptgen.next_topic(past, model, trend))
         print("topic:", topic, "(early trend)" if hot else "")
-        script, issues = scriptgen.write_script(topic, past, model, trend)
+        script, issues = scriptgen.write_script(topic, past, model, trend,
+                                                [v["closing"] for v in state["videos"] if v.get("closing")])
     print("fact-check fixed:", issues)
     missing = []
     if not saved:  # a saved script already carries its drawing code
@@ -183,6 +187,7 @@ def produce(state, upload=True):
     yaml.safe_dump(topics, open(TOPICS_PATH, "w"), allow_unicode=True)
 
     entry = {"slug": slug, "title": script["title"], "short_title": script["short"]["title"],
+             "closing": script["short"]["segments"][-1]["narration"],
              "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
     if upload:
         from pipeline import youtube
