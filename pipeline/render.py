@@ -100,7 +100,7 @@ def thumb_segment(segments):
     return None if chart(s) and not s.get("thumb") else s
 
 
-def _best_frame(video, out_png, n=12):
+def best_frame(video, out_png, n=12):
     """The most colourful frame between 20% and 85% of the video (busy animation beats an empty transition),
     cropped to a square around its colourful part."""
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -126,9 +126,8 @@ def _best_frame(video, out_png, n=12):
     return img[cy - half:cy + half, cx - half:cx + half]
 
 
-def thumbnail(text, out_png, video=None):
-    """1280x720. Left: 2-3 huge words, the key line on a yellow highlight bar. Right: the most colourful
-    frame of the video, full brightness, melting into a soft blue glow on the left."""
+def thumbnail(text, out_png):
+    """1280x720, words only: for when thumb.design() can't draw one. The key line is on a yellow highlight bar."""
     import matplotlib.patheffects as pe
     from .scenes import A, C
     W, H = 1280, 720
@@ -141,17 +140,11 @@ def thumbnail(text, out_png, video=None):
     glow = np.exp(-(((xx - 330) / 520) ** 2 + ((yy - 360) / 380) ** 2))[..., None]
     bg = np.array(matplotlib.colors.to_rgb(BG)) * (1 - 0.35 * glow) + np.array(matplotlib.colors.to_rgb(A)) * 0.35 * glow
     ax.imshow(bg, extent=(0, W, H, 0))
-    if video:
-        img = _best_frame(video, out_png)
-        n = img.shape[0]
-        u = np.linspace(0, 1, n)
-        alpha = (np.clip(u * 12, 0, 1)[None, :] * np.clip((1 - abs(u - 0.5) * 2) * 2.2 - 0.15, 0, 1)[:, None])[..., None]
-        ax.imshow(np.concatenate([img, alpha], axis=2), extent=(W - 620, W, 670, 50))
     lines = textwrap.wrap(text.upper(), 10)[:3]
     key = next((i for i, l in enumerate(lines) if any(ch.isdigit() for ch in l)), len(lines) - 1)
     font = FontProperties(family=["Inter Display", "Inter", "DejaVu Sans"], weight="bold")
     wide = max(TextPath((0, 0), l, size=72, prop=font).get_extents().width for l in lines)  # at 72 pt
-    size = min(112, 72 * 560 / (wide * 100 / 72))  # the longest line fits the left 560 px (100 dpi), clear of the picture
+    size = min(112, 72 * 560 / (wide * 100 / 72))  # the longest line fits 560 px (100 dpi)
     step = size * 1.75
     y0 = H / 2 - step * (len(lines) - 1) / 2
     shadow = [pe.withSimplePatchShadow(offset=(4, -4), alpha=0.6, shadow_rgbFace=BG)]

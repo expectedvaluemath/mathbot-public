@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 import yaml
 
-from pipeline import render, tts
+from pipeline import render, thumb, tts
 from pipeline.scenes import SCENES
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -118,13 +118,16 @@ def make_videos(script, workdir, silent=False):
         print(f"rendered {mp4} ({sum(durs):.0f}s)")
     results["thumb"] = os.path.join(workdir, "thumb.png")
     try:
+        words, thing, picture = script.get("thumb_text") or script["title"], script.get("thumb_object"), None
         clip, seg = results.get("long_clean", results["long"]), render.thumb_segment(script["segments"])
-        if seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
+        if thing not in thumb.OBJECTS and seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
             from pipeline import manim_render
             clip = manim_render.render([seg], [8], os.path.join(workdir, "subject.mp4"), "long", 5, plain=True)
-        render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"], clip)
+        if thing not in thumb.OBJECTS:
+            picture = render.best_frame(clip, results["thumb"])
+        thumb.design(words, results["thumb"], thing, picture)
     except Exception as e:  # never lose a video over its thumbnail
-        print("thumbnail frame failed, text only:", e)
+        print("thumbnail design failed, text only:", e)
         render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"])
     return results
 
