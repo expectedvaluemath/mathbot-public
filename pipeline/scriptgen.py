@@ -23,11 +23,14 @@ Rules:
 - The first segment's visual must already be moving: a real-life scene if one fits, else a simulation or graph,
   never a "title" card.
 - SHOW THE REAL THING. Explain with the real-life scenes in the catalog whenever one can act out what the line
-  says: if the video is about crossing glass panes, the viewer watches someone jump and a pane shatter. At least
-  half the segments of the long video and of the short use real-life scenes, including the first one. A chart
+  says: if the video is about crossing glass panes, the viewer watches someone jump and a pane shatter. The scene must be
+  the video's actual subject, not a stand-in: a video about a dial shows a dial, one about a coastline shows a coast. When
+  the catalog has no scene of the subject, use "custom" and describe it. Never represent the subject with generic boxes
+  or bars; use crowd only for people, emails or parcels, and loot_boxes only when the topic is boxes, drops or a lottery. If the topic text names a chart, keep it for after
+  the real thing. At least half the segments of the long video and of the short use real-life scenes, including the first one. A chart
   comes only after the viewer has seen the thing it measures, and the line says what connects them ("Each of those
-  jumps is a coin flip, so..."). If no scene is an exact match, use the closest everyday one (crowd, coins, dice,
-  loot_boxes) as the example instead of falling back to charts or text.
+  jumps is a coin flip, so..."). An abstract topic needs a real
+  example that carries the whole video: pick the thing first, then write the lines around what it does.
 - Real-life scenes, bar, drop_chance, law_of_large_numbers, clt_dice and birthday flow into each other: the
   shapes on screen turn into the next visual. Put them back to back, and keep text and equation for the few
   moments that need them, because those break the flow.
@@ -79,7 +82,7 @@ Return ONLY JSON:
  "thumb_text": str (2-5 words for the thumbnail: the boldest claim or number, not the title repeated),
  "description": str (3-5 sentences + 3 hashtags),
  "tags": [str],
- "segments": [{"narration": str, "header": str (optional), "visual": {"kind": str, "params": {...}}}],   // 12-20 segments, ~4-7 min
+ "segments": [{"narration": str, "header": str (optional), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)}}],   // 12-20 segments, ~4-7 min
  "short": {"title": str (per the TITLES rule, worded differently from the long title),
            "hook": str (3-8 words, the question pinned on screen),
            "segments": [...]}   // standalone vertical cut, length per the SHORTS rule
@@ -91,6 +94,8 @@ CHECK = """You are a strict math editor. Check this video script for:
 """ + CATALOG + """
 Also flag and fix anything a first-time viewer would find confusing: a step that isn't explained, the
 puzzle not stated in full at the start, or a line that starts mid-sentence.
+If the subject of the video is a real thing but the visuals show something generic (boxes, bars, a crowd) in its place, replace them
+with its scene from the catalog, or with "custom".
 Leave on purpose: real-life scenes used where a chart could also work; the short's first visual is a moving scene
 (never text or title). If that first visual gives the answer away, swap in another non-text visual
 (e.g. a bar of the naive options), never a text card.
@@ -130,11 +135,11 @@ def _json(text):
     return out
 
 
-def _ask(client, model, system, user):
+def _ask(client, model, system, user, parse=_json):
     for retry in (True, False):
-        # Thinking counts toward max_tokens: at 16000 it could use it all and leave no script. It's only a cap
-        # (unused tokens are free), and one this high needs streaming.
-        with client.messages.stream(model=model, max_tokens=64000, system=system,
+        # Thinking counts toward max_tokens: at 16000 it could use it all and leave no script, and at 64000 no drawing
+        # code. It's only a cap (unused tokens are free), and one this high needs streaming.
+        with client.messages.stream(model=model, max_tokens=128000, system=system,
                                     messages=[{"role": "user", "content": user}]) as stream:
             msg = stream.get_final_message()
         text = "".join(b.text for b in msg.content if b.type == "text")
@@ -142,7 +147,7 @@ def _ask(client, model, system, user):
         try:
             if msg.stop_reason != "end_turn":
                 raise ValueError(f"reply stopped early: {msg.stop_reason}")
-            return _json(text)
+            return parse(text)
         except ValueError as e:
             print(f"claude: unusable reply ({e}); ends with: {text[-300:]!r}")
             if not retry:
@@ -175,7 +180,8 @@ def next_topic(past_titles, model, trends=""):
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     out = _ask(client, model,
                "Suggest one new statistics/probability video topic, framed as a puzzle, paradox or surprising "
-               "everyday question (not a course chapter), that can be explained with these visuals:\n" + CATALOG + '\nReturn ONLY JSON {"topic": str}',
+               "everyday question (not a course chapter), about a real thing viewers can watch happen on screen. It must be explainable with "
+               "these visuals (custom can draw a thing that isn't listed):\n" + CATALOG + '\nReturn ONLY JSON {"topic": str}',
                f"Already covered: {past_titles}"
                + (f"\nPick something with the pull of what's trending:\n{trends}" if trends else ""))
     return out["topic"]
