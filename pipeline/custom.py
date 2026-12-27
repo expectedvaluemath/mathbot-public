@@ -46,6 +46,11 @@ st = {act, u, s, t}: the act being shown, its progress u from 0 to 1, seconds si
 Hard rules:
 - paint must depend on st alone. Frames are drawn out of order by several browsers, so never keep anything from an earlier
   call, never use Math.random or Date, and set every position, rotation, visibility and color you animate on every call.
+- It is watched on a phone. The main object spans at least a third of the frame's width when tall, any text is at least 0.5 units
+  high when tall and 0.35 when wide (in studio(), as large as that looks), and there are at most four labels at a time. No timelines,
+  axes, charts or legends, even if the description hints at one: show the same idea with the objects themselves.
+- Compose tall and wide separately: when tall, stack things or show fewer of them, larger. Don't shrink or crop the wide picture.
+- If the narration asks a question, don't show or label its answer.
 - Acts last 3 to 12 seconds. Something meaningful must move during most of each act, eased, and it must be finished by u = 0.9.
 - Same objects, place and camera style in every act, and an act begins where the one before it in the list ends, so they flow together.
 - Counts, sizes and numbers must be exactly those in the description, or computed in the code. Never invent a result.
@@ -71,9 +76,11 @@ above the animation, captions and voice are added later; don't ask for them.
 Judge only what you can see. Report a problem if: the thing isn't recognizable at a glance; an act doesn't show what its description
 or its narration says, or a count or number is wrong; something important is cut off, hidden, floating, passing through something
 else, tiny, too dark or washed out; the motion isn't visible; it is made of plain boxes where a real object was asked for;
+it is really a chart or a timeline; text or the main objects would be hard to make out on a phone; it gives away the answer to
+a question its narration is still asking;
 an effect (particles, light shafts, smoke, debris) is there for show or hides the subject.
 Return ONLY JSON: {"problems": [str] (concrete and fixable, worst first, [] if it looks good),
-"usable": bool (could it go in the video as it is: recognizable, correct and not misleading, even if it could be prettier)}"""
+"usable": bool (could it go in the video as it is: recognizable, correct, not misleading, and readable on a phone in every act, even if it could be prettier)}"""
 
 
 def _code(text):

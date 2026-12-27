@@ -385,6 +385,9 @@ custom {scene, act, show, title} - ANY OTHER THING, drawn in 3D for this video b
   place and one set of objects, so use ONE scene (two at most) for the whole script, long video and short together. act: a short name for
   what happens in this segment; reuse an act to show it again, at most 5 different acts. show: 1-3 sentences on what is seen from start to end
   (the objects, what moves, exact counts and numbers to draw). title: the short text above it (optional).
+  Describe the real thing doing something, close up: one simple action per act, with a handful of large objects. Never ask it for
+  timelines, axes, charts, tallies or rows of tiny dots or labels: the chart visuals below do those, in a segment of their own.
+  An act that plays while a question is asked must not show or label the answer; give the answer its own act or visual
   Next to "params" also give "fallback": {"kind", "params"}, another visual from this catalog, used only if the drawing fails
 CHARTS AND TEXT:
 title {text, subtitle}

@@ -479,6 +479,10 @@ def s_crowd(sc, p, b, v, rng):
             if over > 0:
                 a.shift(LEFT * over / 2)
                 z.shift(RIGHT * over / 2)
+        edge = 4.3 if v else 6.9  # that push can move the outer ones off the frame
+        for a in reversed(labs):
+            a.shift(LEFT * max(0, a.get_right()[0] - edge))
+            edge = a.get_left()[0] - 0.25
         return g
     return film(sc, draw, b, hud, ("crowd", {"icon": kind, "n": N}, state))
 

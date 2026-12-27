@@ -289,7 +289,8 @@ def s_bar(sc, p, b, v, rng):
         bars.add(bar)
         labs.add(T(fmt.format(val), 28).next_to(bar, UP, buff=0.12))
         names_m.add(T(nm, 24, MUTED, "NORMAL").next_to(ax.c2p(i + 0.5, 0), DOWN, buff=0.2))
-    title = T(p.get("title", ""), 34).next_to(ax, UP, buff=0.5 if v else 0.2)
+    title = T(p.get("title", ""), 34)
+    title.scale_to_fit_width(min(title.width, 8.2 if v else 12)).next_to(ax, UP, buff=0.5 if v else 0.2)
     intro = min(0.5, b * 0.15)
     grow = max(0.5, min(1.4, (b - intro) * 0.6))
     if hero_in(sc):  # the last scene's shapes become the bars
