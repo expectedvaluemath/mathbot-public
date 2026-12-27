@@ -1,5 +1,3 @@
-- After 5 heads in a row, is tails due? Show real coins being tossed (coins with first
-  HHHHH), then law_of_large_numbers to show coins have no memory.
 - 'Roll 10 dice and add them up: why is 35 so much likelier than 60? Show real dice
   tumbling (dice), then clt_dice.'
 - How can a poll of just 1,000 people describe a whole country? Show the real people
