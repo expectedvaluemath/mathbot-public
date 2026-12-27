@@ -1,0 +1,679 @@
+{
+  "title": "Bus Every 10 Minutes. Why Do You Wait Longer?",
+  "thumb_text": "NOT 5 MINUTES",
+  "description": "A bus comes every 10 minutes, so you'd expect to wait 5. But on a real street you usually wait longer, and it isn't bad luck. We follow commuters at a bus stop, count which gaps they land in, and see the inspection paradox. It is the same trick that makes your class feel bigger than the average class. Along the way we compare clockwork buses, uneven buses and fully random buses, all with the same 10-minute average gap.\n#probability #paradox #statistics",
+  "tags": [
+    "inspection paradox",
+    "waiting time paradox",
+    "bus paradox",
+    "probability",
+    "statistics",
+    "why is the bus always late",
+    "average wait time",
+    "probability paradox",
+    "math explained",
+    "simulation",
+    "renewal theory",
+    "length-biased sampling"
+  ],
+  "segments": [
+    {
+      "narration": "A bus comes every 10 minutes, and you walk up to the stop at a random moment. On average, how long do you wait?",
+      "header": "bus every 10 min: wait = ?",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "arrive",
+          "show": "A city street with a bus stop and a digital clock. A commuter walks up to the stop. A timeline strip along the bottom says 'a bus every 10 min', with a big question mark above the waiting commuter.",
+          "title": "Bus every 10 minutes. Average wait?"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Gap between buses",
+              "Average wait?"
+            ],
+            "values": [
+              10,
+              5
+            ],
+            "title": "Bus every 10 minutes (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Five minutes, right? Half of ten. If buses ran like clockwork, you'd be exactly right. But on a real street you'll usually wait longer, and by the end you'll see it isn't bad luck.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "clockwork",
+          "show": "Buses roll past the stop at perfectly even intervals, each exactly 10 minutes apart, shown as equal gaps on a timeline strip. Three commuters walk up at different random moments. Above each, a countdown shows their wait, somewhere between 0 and 10 minutes, until the next bus arrives.",
+          "title": "Perfectly regular buses"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Gap between buses",
+              "Average wait"
+            ],
+            "values": [
+              10,
+              5
+            ],
+            "title": "Clockwork buses (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Let's lock in the clockwork case first. The gap is 10 minutes and you land anywhere inside it with equal chance. So your wait runs from zero to ten, and averages five.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Gap between buses",
+            "Average wait"
+          ],
+          "values": [
+            10,
+            5
+          ],
+          "title": "Clockwork buses (minutes)",
+          "value_fmt": "{:.0f}"
+        }
+      }
+    },
+    {
+      "narration": "Real buses bunch up in traffic. So keep the average gap at ten minutes, but make the gaps uneven: five minutes, then fifteen, then five, then fifteen.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "uneven",
+          "show": "The same timeline strip now shows buses in bunched pairs arriving at the stop one after another. Gaps alternate between 5 minutes (short, green) and 15 minutes (long, orange), repeating. A bracket over the strip reads 'average gap = 10 min'.",
+          "title": "Uneven gaps: 5, 15, 5, 15..."
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Short gap",
+              "Long gap",
+              "Average gap"
+            ],
+            "values": [
+              5,
+              15,
+              10
+            ],
+            "title": "Uneven buses (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "The average gap is still ten, because five plus fifteen, divided by two, is ten. So surely the average wait is still five. Let's test it by sending people to the stop at random moments.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "arrivals",
+          "show": "A long timeline of buses with alternating 5-minute and 15-minute gaps. Many commuter dots drop onto the timeline at random moments, and each colours the gap it lands in. Each long 15-minute gap ends up with about three times as many dots as each short 5-minute gap, because it is three times as wide. A commuter walks to the stop for each dot.",
+          "title": "Random arrivals, all day"
+        },
+        "fallback": {
+          "kind": "crowd",
+          "params": {
+            "icon": "person",
+            "groups": [
+              {
+                "label": "Land in a 15-min gap",
+                "count": 75
+              },
+              {
+                "label": "Land in a 5-min gap",
+                "count": 25
+              }
+            ],
+            "title": "100 random arrivals"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Here are 100 random arrivals, sorted by the gap they land in. The long gap is three times as wide as the short one, so it catches three times as many people.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "groups": [
+            {
+              "label": "Land in a 15-min gap",
+              "count": 75
+            },
+            {
+              "label": "Land in a 5-min gap",
+              "count": 25
+            }
+          ],
+          "title": "Where 100 random arrivals land"
+        }
+      }
+    },
+    {
+      "narration": "Someone in a short gap waits 2.5 minutes on average, half of five. Someone in a long gap waits 7.5 minutes on average, half of fifteen.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Land in a 5-min gap",
+            "Land in a 15-min gap"
+          ],
+          "values": [
+            2.5,
+            7.5
+          ],
+          "title": "Average wait by gap (minutes)",
+          "value_fmt": "{:.1f} min"
+        }
+      }
+    },
+    {
+      "narration": "Now mix them, 25 short and 75 long. The average wait is 6.25 minutes. That's longer than five, with exactly the same ten-minute average gap.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Land in a 5-min gap",
+            "Land in a 15-min gap",
+            "Everyone"
+          ],
+          "values": [
+            2.5,
+            7.5,
+            6.25
+          ],
+          "title": "Average wait (minutes)",
+          "value_fmt": "{:.2f} min"
+        }
+      }
+    },
+    {
+      "narration": "This is the inspection paradox. A random moment is more likely to fall inside a long gap, because long gaps cover more of the clock. So the gap you land in is longer than the typical gap.",
+      "header": "inspection paradox",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "arrivals",
+          "show": "A long timeline of buses with alternating 5-minute and 15-minute gaps. Many commuter dots drop onto the timeline at random moments, and each colours the gap it lands in. Each long 15-minute gap ends up with about three times as many dots as each short 5-minute gap, because it is three times as wide. A commuter walks to the stop for each dot.",
+          "title": "Random arrivals, all day"
+        },
+        "fallback": {
+          "kind": "crowd",
+          "params": {
+            "icon": "person",
+            "groups": [
+              {
+                "label": "Land in a 15-min gap",
+                "count": 75
+              },
+              {
+                "label": "Land in a 5-min gap",
+                "count": 25
+              }
+            ],
+            "title": "100 random arrivals"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Now make it realistic. Instead of five and fifteen, let each bus show up at a random moment, six an hour on average. Some gaps are a minute long, and some stretch past half an hour.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "random_buses",
+          "show": "Buses arrive at the stop at fully random moments, about one every 10 minutes on average. Gaps between them are drawn as coloured bars along a timeline, ranging from about 1 minute to over 30 minutes. The longest gaps take up most of the strip.",
+          "title": "Random buses, same 10-minute average"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Shortest gaps",
+              "Average gap",
+              "Longest gaps"
+            ],
+            "values": [
+              1,
+              10,
+              30
+            ],
+            "title": "Random buses (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Walk up at a random time and look both ways. The last bus left about ten minutes ago on average, and the next one is about ten minutes away. The gap you're standing in averages twenty minutes, twice the typical gap.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "random_wait",
+          "show": "A commuter stands at the stop. An arrow points back to the last bus, labelled 'about 10 min ago', and another points forward to the next bus, labelled 'about 10 min away'. The gap around them is highlighted and labelled 'about 20 min'. Many commuters flash through, one after another.",
+          "title": "Look both ways"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Typical gap",
+              "Gap you land in"
+            ],
+            "values": [
+              10,
+              20
+            ],
+            "title": "Random buses (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Same ten-minute average gap every time. Clockwork buses give a five-minute wait, the five-and-fifteen pattern gives 6.25, and random buses give ten.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Clockwork buses",
+            "5 and 15 gaps",
+            "Random buses"
+          ],
+          "values": [
+            5,
+            6.25,
+            10
+          ],
+          "title": "Average wait, same 10-minute average gap",
+          "value_fmt": "{:.2f} min"
+        }
+      }
+    },
+    {
+      "narration": "Here is the rule behind it. The average wait is the average of the squared gap, divided by twice the average gap. Squaring makes long gaps count extra, so the more uneven the buses, the longer you wait.",
+      "visual": {
+        "kind": "equation",
+        "params": {
+          "latex": "$E[\\mathrm{wait}] = \\frac{E[G^2]}{2\\,E[G]}$",
+          "note": "G = the length of a gap between buses"
+        }
+      }
+    },
+    {
+      "narration": "It's not just buses. A school has one class of 40 students and one of 10. The average class has 25 students, but the average student sits in a class of 34.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "groups": [
+            {
+              "label": "In the class of 40",
+              "count": 40
+            },
+            {
+              "label": "In the class of 10",
+              "count": 10
+            }
+          ],
+          "title": "50 students, two classes"
+        }
+      }
+    },
+    {
+      "narration": "So when you feel you always wait longer than the timetable says, you're right. The bus isn't picking on you. You can only arrive during a gap, and long gaps are where most arrival moments fall.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "arrive",
+          "show": "A city street with a bus stop and a digital clock. A commuter walks up to the stop. A timeline strip along the bottom says 'a bus every 10 min', with a big question mark above the waiting commuter.",
+          "title": "Bus every 10 minutes. Average wait?"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Gap between buses",
+              "Average wait?"
+            ],
+            "values": [
+              10,
+              5
+            ],
+            "title": "Bus every 10 minutes (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "The only cure is even spacing. The closer buses get to clockwork, the closer your wait gets to five minutes. Every bit of bunching adds to it.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "clockwork",
+          "show": "Buses roll past the stop at perfectly even intervals, each exactly 10 minutes apart, shown as equal gaps on a timeline strip. Three commuters walk up at different random moments. Above each, a countdown shows their wait, somewhere between 0 and 10 minutes, until the next bus arrives.",
+          "title": "Perfectly regular buses"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Gap between buses",
+              "Average wait"
+            ],
+            "values": [
+              10,
+              5
+            ],
+            "title": "Clockwork buses (minutes)",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    }
+  ],
+  "short": {
+    "title": "Half of 10 Is 5. Your Wait Isn't.",
+    "hook": "Bus every 10 minutes. Wait: 5?",
+    "segments": [
+      {
+        "narration": "A bus comes every 10 minutes, and you walk up at a random moment. How long do you wait, on average?",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "arrive",
+            "show": "A city street with a bus stop and a digital clock. A commuter walks up to the stop. A timeline strip along the bottom says 'a bus every 10 min', with a big question mark above the waiting commuter.",
+            "title": "Bus every 10 minutes. Average wait?"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Gap between buses",
+                "Average wait?"
+              ],
+              "values": [
+                10,
+                5
+              ],
+              "title": "Bus every 10 minutes (minutes)",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "If the buses were perfectly on time, it's easy. You could wait anywhere from zero to ten minutes, so the average is five.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "clockwork",
+            "show": "Buses roll past the stop at perfectly even intervals, each exactly 10 minutes apart, shown as equal gaps on a timeline strip. Three commuters walk up at different random moments. Above each, a countdown shows their wait, somewhere between 0 and 10 minutes, until the next bus arrives.",
+            "title": "Perfectly regular buses"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Gap between buses",
+                "Average wait"
+              ],
+              "values": [
+                10,
+                5
+              ],
+              "title": "Clockwork buses (minutes)",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "But real buses bunch up. So let's make the gaps uneven: 5 minutes, then 15, then 5, then 15. The average gap is still 10 minutes.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "uneven",
+            "show": "The same timeline strip now shows buses in bunched pairs arriving at the stop one after another. Gaps alternate between 5 minutes (short, green) and 15 minutes (long, orange), repeating. A bracket over the strip reads 'average gap = 10 min'.",
+            "title": "Uneven gaps: 5, 15, 5, 15..."
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Short gap",
+                "Long gap",
+                "Average gap"
+              ],
+              "values": [
+                5,
+                15,
+                10
+              ],
+              "title": "Uneven buses (minutes)",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "Now people walk up to the stop at random moments all day. Each one lands inside either a short gap or a long gap.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "arrivals",
+            "show": "A long timeline of buses with alternating 5-minute and 15-minute gaps. Many commuter dots drop onto the timeline at random moments, and each colours the gap it lands in. Each long 15-minute gap ends up with about three times as many dots as each short 5-minute gap, because it is three times as wide. A commuter walks to the stop for each dot.",
+            "title": "Random arrivals, all day"
+          },
+          "fallback": {
+            "kind": "crowd",
+            "params": {
+              "icon": "person",
+              "groups": [
+                {
+                  "label": "Land in a 15-min gap",
+                  "count": 75
+                },
+                {
+                  "label": "Land in a 5-min gap",
+                  "count": 25
+                }
+              ],
+              "title": "100 random arrivals"
+            }
+          }
+        }
+      },
+      {
+        "narration": "Here's the catch. The long gap is three times as wide as the short one, so out of 100 random arrivals, about 75 land in a long gap.",
+        "visual": {
+          "kind": "crowd",
+          "params": {
+            "icon": "person",
+            "groups": [
+              {
+                "label": "Land in a 15-min gap",
+                "count": 75
+              },
+              {
+                "label": "Land in a 5-min gap",
+                "count": 25
+              }
+            ],
+            "title": "Where 100 random arrivals land"
+          }
+        }
+      },
+      {
+        "narration": "So is the average wait still five minutes? Comment your guess: exactly five, less, or more.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "uneven",
+            "show": "The same timeline strip now shows buses in bunched pairs arriving at the stop one after another. Gaps alternate between 5 minutes (short, green) and 15 minutes (long, orange), repeating. A bracket over the strip reads 'average gap = 10 min'.",
+            "title": "Uneven gaps: 5, 15, 5, 15..."
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Short gap",
+                "Long gap",
+                "Average gap"
+              ],
+              "values": [
+                5,
+                15,
+                10
+              ],
+              "title": "Uneven buses (minutes)",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "Land in a short gap and you wait 2.5 minutes on average. Land in a long gap and you wait 7.5.",
+        "visual": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Land in a 5-min gap",
+              "Land in a 15-min gap"
+            ],
+            "values": [
+              2.5,
+              7.5
+            ],
+            "title": "Average wait by gap (minutes)",
+            "value_fmt": "{:.1f} min"
+          }
+        }
+      },
+      {
+        "narration": "Now let the buses arrive at fully random moments. The gaps get wildly uneven, and the average wait comes out at ten minutes, double the five you expected.",
+        "visual": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Clockwork buses",
+              "5 and 15 gaps"
+            ],
+            "values": [
+              5,
+              6.25
+            ],
+            "title": "Average wait (minutes)",
+            "value_fmt": "{:.2f} min"
+          }
+        }
+      },
+      {
+        "narration": "We ran it 10,000 times with buses at fully random moments. The gaps get wildly uneven, and the average wait heads toward ten minutes, the whole gap.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "random_wait",
+            "show": "A commuter stands at the stop. An arrow points back to the last bus, labelled 'about 10 min ago', and another points forward to the next bus, labelled 'about 10 min away'. The gap around them is highlighted. Many commuters flash through, one after another, with a counter ticking up to 10,000 riders.",
+            "title": "10,000 random riders"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Clockwork buses",
+                "5 and 15 gaps",
+                "Random buses"
+              ],
+              "values": [
+                5,
+                6.25,
+                10
+              ],
+              "title": "Average wait (minutes)",
+              "value_fmt": "{:.2f} min"
+            }
+          }
+        }
+      },
+      {
+        "narration": "So a bus every 10 minutes does not mean a five-minute wait. The more uneven the buses, the longer you wait, because random moments land in long gaps more often.",
+        "visual": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Clockwork buses",
+              "5 and 15 gaps",
+              "Random buses"
+            ],
+            "values": [
+              5,
+              6.25,
+              10
+            ],
+            "title": "Average wait, same 10-minute average gap",
+            "value_fmt": "{:.2f} min"
+          }
+        }
+      },
+      {
+        "narration": "You're not unlucky. A bus every 10 minutes, a random arrival: how long do you wait?",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "arrive",
+            "show": "A city street with a bus stop and a digital clock. A commuter walks up to the stop. A timeline strip along the bottom says 'a bus every 10 min', with a big question mark above the waiting commuter.",
+            "title": "Bus every 10 minutes. Average wait?"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Gap between buses",
+                "Average wait?"
+              ],
+              "values": [
+                10,
+                5
+              ],
+              "title": "Bus every 10 minutes (minutes)",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
