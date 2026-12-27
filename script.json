@@ -1,0 +1,601 @@
+{
+  "title": "Why You Always Wait Longer for the Bus",
+  "thumb_text": "NOT 5 MIN",
+  "description": "The sign says a bus comes every 10 minutes, so you should wait about 5. You usually wait longer, and nothing is broken. We build a bus line that really averages 10 minutes, send random people to the stop, and count how long they wait. Then we make the buses random, like real ones, and the answer gets worse. The idea is called the inspection paradox. #probability #paradox #statistics",
+  "tags": [
+    "inspection paradox",
+    "bus paradox",
+    "waiting time paradox",
+    "probability",
+    "statistics explained",
+    "length biased sampling",
+    "math puzzle",
+    "simulation",
+    "average wait time",
+    "probability paradox"
+  ],
+  "segments": [
+    {
+      "narration": "The sign at the bus stop says a bus comes every 10 minutes. You walk up at a random moment. Shouldn't you wait about 5 minutes?",
+      "header": "inspection paradox",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "waiting",
+          "show": "Close up of a person standing at a bus stop on a quiet street, next to a sign that reads 'Every 10 min'. A bus pulls away down the road while the person glances at a wristwatch and looks down the empty road.",
+          "title": "A bus every 10 minutes"
+        },
+        "fallback": {
+          "kind": "text",
+          "params": {
+            "lines": [
+              "A bus every 10 minutes.",
+              "You arrive at a random moment.",
+              "How long do you wait?"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "narration": "Here's the twist: on average, you wait longer than 5. By the end you'll see why your gut is wrong, and why real buses make it even worse.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "waiting",
+          "show": "Close up of a person standing at a bus stop on a quiet street, next to a sign that reads 'Every 10 min'. A bus pulls away down the road while the person glances at a wristwatch and looks down the empty road.",
+          "title": "A bus every 10 minutes"
+        },
+        "fallback": {
+          "kind": "text",
+          "params": {
+            "lines": [
+              "Wait: 5 minutes?",
+              "Or longer?"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "narration": "If buses came exactly 10 minutes apart, you'd be right: 5 minutes. But real lines are uneven. So let's build the simplest uneven line: a gap of 5 minutes, then a gap of 15, over and over.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "gaps",
+          "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+          "title": "Gaps of 5 and 15 minutes"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Gap 1",
+              "Gap 2",
+              "Gap 3",
+              "Gap 4"
+            ],
+            "values": [
+              5,
+              15,
+              5,
+              15
+            ],
+            "title": "Minutes between buses",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Five plus fifteen, divided by two, is ten. So the sign is telling the truth: this line really does average a bus every 10 minutes.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "gaps",
+          "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+          "title": "Gaps of 5 and 15 minutes"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Gap 1",
+              "Gap 2",
+              "Gap 3",
+              "Gap 4"
+            ],
+            "values": [
+              5,
+              15,
+              5,
+              15
+            ],
+            "title": "Minutes between buses",
+            "value_fmt": "{:.0f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "Now you show up at a completely random time. Are you more likely to land in a 5-minute gap, or in a 15-minute gap?",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "gaps",
+          "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+          "title": "Short gap or long gap?"
+        },
+        "fallback": {
+          "kind": "text",
+          "params": {
+            "lines": [
+              "Gaps: 5 min and 15 min",
+              "Which one do you land in?"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "narration": "Here's one full cycle of the line, 20 minutes around. Each spin of the needle is you arriving at a random moment. Watch where it stops.",
+      "visual": {
+        "kind": "dial",
+        "params": {
+          "mode": "spin",
+          "max": 20,
+          "spins": 8,
+          "sectors": [
+            {
+              "label": "5-min gap",
+              "share": 0.25
+            },
+            {
+              "label": "15-min gap",
+              "share": 0.75
+            }
+          ]
+        }
+      }
+    },
+    {
+      "narration": "The long gap should win most of the time, and it's no accident. It covers 15 of every 20 minutes, so about 3 arrivals in 4 land inside it. Out of 1,000 people, we'd expect around 750 in the long gap.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "groups": [
+            {
+              "label": "Arrive in the 15-min gap",
+              "count": 750
+            },
+            {
+              "label": "Arrive in the 5-min gap",
+              "count": 250
+            }
+          ],
+          "title": "1,000 people arrive at random"
+        }
+      }
+    },
+    {
+      "narration": "Now, how long does each group wait? Land in the 5-minute gap and you arrive at a random spot inside it, so you wait 2.5 minutes on average. Land in the 15-minute gap and you wait 7.5.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "gaps",
+          "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+          "title": "Waiting inside a gap"
+        },
+        "fallback": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Short gap",
+              "Long gap"
+            ],
+            "values": [
+              2.5,
+              7.5
+            ],
+            "title": "Average wait, minutes",
+            "value_fmt": "{:.1f}"
+          }
+        }
+      }
+    },
+    {
+      "narration": "So weigh each wait by how often it happens. One quarter of people wait 2.5 minutes, and three quarters wait 7.5.",
+      "visual": {
+        "kind": "equation",
+        "params": {
+          "latex": "$\\frac{1}{4}\\cdot 2.5 + \\frac{3}{4}\\cdot 7.5 = 6.25$",
+          "note": "average wait in minutes"
+        }
+      }
+    },
+    {
+      "narration": "The average wait is 6.25 minutes, not 5. No bus is late. The line still averages 10 minutes between buses. You just keep landing in the long gaps.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Your guess",
+            "Actual average wait"
+          ],
+          "values": [
+            5,
+            6.25
+          ],
+          "title": "Average wait, minutes",
+          "value_fmt": "{:.2f}"
+        }
+      }
+    },
+    {
+      "narration": "Here's the reason. A random arrival lands in a gap in proportion to how long that gap is. A gap three times longer is a target three times bigger.",
+      "visual": {
+        "kind": "dial",
+        "params": {
+          "mode": "spin",
+          "max": 20,
+          "spins": 12,
+          "sectors": [
+            {
+              "label": "5-min gap",
+              "share": 0.25
+            },
+            {
+              "label": "15-min gap",
+              "share": 0.75
+            }
+          ]
+        }
+      }
+    },
+    {
+      "narration": "And that was a tidy schedule. Real buses bunch up: two or three arrive together, then nothing for ages. The gaps are random.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "bunched",
+          "show": "Three buses drive nose to tail past a bus stop and away, leaving a long empty stretch of road. The person waits at the stop looking down the empty road, and finally a single bus appears far in the distance.",
+          "title": "Real buses bunch up"
+        },
+        "fallback": {
+          "kind": "text",
+          "params": {
+            "lines": [
+              "Real buses bunch up.",
+              "Short gaps, then a very long one."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "narration": "With truly random buses that still average 10 minutes apart, the gap you land in averages 20 minutes. That's double what the sign says, and you wait about half of it: 10 minutes.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Average gap on the sign",
+            "Average gap you land in",
+            "Your average wait"
+          ],
+          "values": [
+            10,
+            20,
+            10
+          ],
+          "title": "Random buses, minutes",
+          "value_fmt": "{:.0f}"
+        }
+      }
+    },
+    {
+      "narration": "The same trick hides everywhere. Take four classes: one with 90 students and three with 10. The average class has 30 students. But 90 of the 120 students sit in the big one, so the average student is in a class of 70.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "groups": [
+            {
+              "label": "In the 90-student class",
+              "count": 90
+            },
+            {
+              "label": "In the three 10-student classes",
+              "count": 30
+            }
+          ],
+          "title": "4 classes, average size 30"
+        }
+      }
+    },
+    {
+      "narration": "So why do you wait longer than 5 minutes for a bus that comes every 10? Because a random arrival is more likely to land in a long gap, and long gaps mean long waits.",
+      "visual": {
+        "kind": "custom",
+        "params": {
+          "scene": "bus_stop",
+          "act": "boarding",
+          "show": "The person at the bus stop finally steps onto an arriving bus, the doors close, and the bus drives off down the street.",
+          "title": "Long gaps catch more people"
+        },
+        "fallback": {
+          "kind": "text",
+          "params": {
+            "lines": [
+              "Long gaps are bigger targets.",
+              "So you land in them more often."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "short": {
+    "title": "Why Your Bus Wait Is Longer",
+    "hook": "A bus every 10 minutes. Your wait?",
+    "segments": [
+      {
+        "narration": "A bus comes every 10 minutes. You walk up to the stop at a random moment. How long do you wait, on average?",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "waiting",
+            "show": "Close up of a person standing at a bus stop on a quiet street, next to a sign that reads 'Every 10 min'. A bus pulls away down the road while the person glances at a wristwatch and looks down the empty road.",
+            "title": "A bus every 10 minutes"
+          },
+          "fallback": {
+            "kind": "text",
+            "params": {
+              "lines": [
+                "A bus every 10 minutes.",
+                "How long do you wait?"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "narration": "Most people say 5 minutes, because that's half of 10. It sounds right, but there's a catch. Let's test it with a simple bus line.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "waiting",
+            "show": "Close up of a person standing at a bus stop on a quiet street, next to a sign that reads 'Every 10 min'. A bus pulls away down the road while the person glances at a wristwatch and looks down the empty road.",
+            "title": "A bus every 10 minutes"
+          },
+          "fallback": {
+            "kind": "text",
+            "params": {
+              "lines": [
+                "Half of 10 is 5.",
+                "Is that right?"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "narration": "Here's a line where the gaps are uneven. One gap is 5 minutes, the next is 15, and it repeats.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "gaps",
+            "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+            "title": "Gaps of 5 and 15 minutes"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Gap 1",
+                "Gap 2",
+                "Gap 3",
+                "Gap 4"
+              ],
+              "values": [
+                5,
+                15,
+                5,
+                15
+              ],
+              "title": "Minutes between buses",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "Five plus fifteen, divided by two, is ten. So the sign is honest: a bus every 10 minutes, on average.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "gaps",
+            "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+            "title": "Gaps of 5 and 15 minutes"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Gap 1",
+                "Gap 2",
+                "Gap 3",
+                "Gap 4"
+              ],
+              "values": [
+                5,
+                15,
+                5,
+                15
+              ],
+              "title": "Minutes between buses",
+              "value_fmt": "{:.0f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "Now picture one full cycle, 20 minutes around. Each spin of the needle is you arriving at a random moment. Which gap should it land in more often?",
+        "visual": {
+          "kind": "dial",
+          "params": {
+            "mode": "spin",
+            "max": 20,
+            "spins": 6,
+            "sectors": [
+              {
+                "label": "5-min gap",
+                "share": 0.25
+              },
+              {
+                "label": "15-min gap",
+                "share": 0.75
+              }
+            ]
+          }
+        }
+      },
+      {
+        "narration": "Before the answer, comment your guess. Is your average wait exactly 5 minutes, or more?",
+        "visual": {
+          "kind": "dial",
+          "params": {
+            "mode": "spin",
+            "max": 20,
+            "spins": 6,
+            "sectors": [
+              {
+                "label": "5-min gap",
+                "share": 0.25
+              },
+              {
+                "label": "15-min gap",
+                "share": 0.75
+              }
+            ]
+          }
+        }
+      },
+      {
+        "narration": "The long gap covers 15 of every 20 minutes. So out of 1,000 people, we'd expect about 750 to arrive inside it.",
+        "visual": {
+          "kind": "crowd",
+          "params": {
+            "icon": "person",
+            "groups": [
+              {
+                "label": "Arrive in the 15-min gap",
+                "count": 750
+              },
+              {
+                "label": "Arrive in the 5-min gap",
+                "count": 250
+              }
+            ],
+            "title": "1,000 people arrive at random"
+          }
+        }
+      },
+      {
+        "narration": "Land in the short gap and you wait about 2.5 minutes. Land in the long gap and you wait about 7.5. Most people are in the long one.",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "gaps",
+            "show": "Side view of a long straight road with five buses driving in a line. The spacing alternates: short gap, long gap three times longer, short gap, long gap. The buses roll forward together and keep the same spacing.",
+            "title": "Waiting inside a gap"
+          },
+          "fallback": {
+            "kind": "bar",
+            "params": {
+              "labels": [
+                "Short gap",
+                "Long gap"
+              ],
+              "values": [
+                2.5,
+                7.5
+              ],
+              "title": "Average wait, minutes",
+              "value_fmt": "{:.1f}"
+            }
+          }
+        }
+      },
+      {
+        "narration": "Weigh it out: a quarter of people wait 2.5 and three quarters wait 7.5. The average wait is 6.25 minutes, not 5.",
+        "visual": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Your guess",
+              "Actual average wait"
+            ],
+            "values": [
+              5,
+              6.25
+            ],
+            "title": "Average wait, minutes",
+            "value_fmt": "{:.2f}"
+          }
+        }
+      },
+      {
+        "narration": "The buses aren't late. A random arrival is more likely to land in a long gap, and long gaps mean long waits. With truly random buses, it gets even worse.",
+        "visual": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "Your guess",
+              "Actual average wait"
+            ],
+            "values": [
+              5,
+              6.25
+            ],
+            "title": "Average wait, minutes",
+            "value_fmt": "{:.2f}"
+          }
+        }
+      },
+      {
+        "narration": "So next time a sign says a bus comes every 10 minutes, how long will you really wait?",
+        "visual": {
+          "kind": "custom",
+          "params": {
+            "scene": "bus_stop",
+            "act": "waiting",
+            "show": "Close up of a person standing at a bus stop on a quiet street, next to a sign that reads 'Every 10 min'. A bus pulls away down the road while the person glances at a wristwatch and looks down the empty road.",
+            "title": "A bus every 10 minutes"
+          },
+          "fallback": {
+            "kind": "text",
+            "params": {
+              "lines": [
+                "A bus every 10 minutes.",
+                "How long do you wait?"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}
