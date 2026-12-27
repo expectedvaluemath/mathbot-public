@@ -126,6 +126,20 @@
       "yt_long_id": "CX_-ST7xxNQ",
       "yt_short_id": "U8m9qSUbmaw",
       "publish_at": "2026-12-27T16:00:00+00:00"
+    },
+    {
+      "slug": "5-heads-in-a-row-is-tails-due",
+      "title": "5 Heads in a Row. Is Tails Due?",
+      "short_title": "Would You Bet on Tails Now?",
+      "topic": "After 5 heads in a row, is tails due? Show real coins being tossed (coins with first HHHHH), then law_of_large_numbers to show coins have no memory.",
+      "early_trend": false,
+      "produced": "2026-12-27T15:03:12.437657+00:00",
+      "fact_check_issues": [
+        "Main segment 11 says \"If a coin gave you 30 heads in a row\", but the visual is 30 flips with p=0.9. That coin would land about 27 heads and a few tails, so the visual contradicts the narration. Fixing the opening results to 30 heads makes it match."
+      ],
+      "yt_long_id": "kfSZWZNYzlA",
+      "yt_short_id": "1_evMQUuazg",
+      "publish_at": "2026-12-29T19:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
