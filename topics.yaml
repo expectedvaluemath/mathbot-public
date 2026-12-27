@@ -2,8 +2,8 @@
   tumbling (dice), then clt_dice.'
 - How can a poll of just 1,000 people describe a whole country? Show the real people
   (crowd), then law_of_large_numbers.
-- Every group got better, but the total got worse. How? (Simpson's paradox.) Show one
-  real example happening, such as patients going to two hospitals, before any chart.
+- Every group got better, but the total got worse. How? (Simpson's paradox.) Show the
+  real patients of two hospitals (crowd, recovered or not, easy and hard cases) before any chart.
 - Add 1 + 1/2 + 1/4 + ... forever and you never pass 2, but 1 + 1/2 + 1/3 + ... passes
   any number you name. Why? Show it with pizza, geometric and harmonic, then the series
   visual.
@@ -20,3 +20,10 @@
   real emails being sorted (crowd with the email icon).
 - 'Draw a line through some data: how sure can you be that it means anything? Show the
   pin_board, first one sample, then many samples, then regression.'
+# Queued last: no ready-made scene yet for strings or a vote count (they'd need a custom drawing).
+- 'Tie 100 strings together, end to end at random: how many loops do you get? (On average
+  about 3.3, the sum of 1/(2k-1) for k = 1..100.) Act it out with the strings, then let a
+  simulation settle on the average.'
+- 'Two candidates, one wins 60 votes to 40. As the votes are counted one by one, what are the
+  odds the winner leads the whole way? (Ballot problem: (60-40)/(60+40) = 20%.) Show the count,
+  then a simulation.'

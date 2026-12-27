@@ -1,16 +1,18 @@
 """Scenes drawn for one video. When the script needs a thing no built-in scene shows, Claude writes three.js code for
 it, headless Chrome draws test frames, and Claude looks at those and fixes the code until the thing is recognizable.
-A scene that never gets there is dropped, and its segments use the fallback visual the script gave (run.sanitize)."""
+An act that never gets there is dropped, and its segments use the fallback visual the script gave (run.sanitize)."""
 import base64
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DRAWN = os.path.join(os.path.dirname(HERE), "out", "drawn")
 ATTEMPTS = 4
 MOMENTS = (0.02, 0.35, 0.7, 0.98)
 SIZES = {"tall": (540, 960), "wide": (960, 540)}
@@ -82,7 +84,8 @@ it is really a chart or a timeline; text or the main objects would be hard to ma
 a question its narration is still asking;
 an effect (particles, light shafts, smoke, debris) is there for show or hides the subject.
 Return ONLY JSON: {"problems": [str] (concrete and fixable, worst first, [] if it looks good),
-"usable": bool (could it go in the video as it is: recognizable, correct, not misleading, and readable on a phone in every act, even if it could be prettier)}"""
+"usable": [str] (the names of the acts that could go in the video as they are, each judged on its own: recognizable, correct, not
+misleading, and readable on a phone, even if they could be prettier)}"""
 
 
 def _code(text):
@@ -165,12 +168,12 @@ def draw_tests(folder):
 
 
 def draw(name, acts, topic, model, client):
-    """Code for one scene, or None if no attempt was good enough."""
+    """(code, acts it shows well enough) of the version with the most good acts; (None, []) if there is none."""
     from .scriptgen import _ask
     brief = f"Video topic: {topic}\nScene: {name}\nActs, in order:\n" + "\n".join(
         f"- {a}: {d['show']}\n  narration heard with it: {' / '.join(d['narration'])}" for a, d in acts.items())
     system = ANIMATOR + source("wall", "studio", "textured", "walk", "pizza", "hill")
-    code, notes, best, pictures = None, [], None, []
+    code, notes, best, pictures = None, [], (None, []), []
     for attempt in range(ATTEMPTS):
         ask = brief + "\n\nReply with the code in one ```js block."
         if code:
@@ -179,22 +182,27 @@ def draw(name, acts, topic, model, client):
         code = _ask(client, model, system, [*pictures, {"type": "text", "text": ask}], _code)
         with tempfile.TemporaryDirectory() as folder:
             notes = test(code, list(acts), folder)
-            pictures = []
+            pictures, good = [], []
+            for s in SIZES:  # kept so that a test run shows what was rejected
+                if os.path.exists(os.path.join(folder, s + ".jpg")):
+                    os.makedirs(DRAWN, exist_ok=True)
+                    shutil.copy(os.path.join(folder, s + ".jpg"), os.path.join(DRAWN, f"{re.sub('[^A-Za-z0-9]+', '-', name)}-{attempt + 1}-{s}.jpg"))
             if not notes:
                 pictures = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                              "data": base64.b64encode(open(os.path.join(folder, s + ".jpg"), "rb").read()).decode()}} for s in SIZES]
                 seen = _ask(client, model, REVIEW, [*pictures, {"type": "text", "text": brief}])
                 notes = seen.get("problems") or []
-                if seen.get("usable"):
-                    best = code
-        print(f"custom scene {name!r}, version {attempt + 1}: {'good' if best == code and not notes else notes}")
-        if best == code and not notes:
+                good = [a for a in acts if a in (seen.get("usable") or [])]
+                if len(good) >= max(1, len(best[1])):  # on a tie the later version has more fixed
+                    best = code, good
+        print(f"custom scene {name!r}, version {attempt + 1}: good acts {good} of {list(acts)}; problems {notes}")
+        if len(good) == len(acts) and not notes:
             break
     return best
 
 
 def build(script, topic, model):
-    """Put the drawing code into the script's custom visuals. Returns the names of scenes that could not be drawn."""
+    """Put the drawing code into the script's custom visuals. Returns the "scene: act" that could not be drawn."""
     scenes = wanted(script)
     if not scenes:
         return []
@@ -208,9 +216,11 @@ def build(script, topic, model):
             print(f"custom scene {name!r} failed: {e}")
     for seg in script["segments"] + script["short"]["segments"]:
         v = seg.get("visual") or {}
-        if v.get("kind") == "custom" and done.get(v["params"]["scene"]):
-            v["params"]["code"] = done[v["params"]["scene"]]
-    return [n for n in scenes if not done.get(n)]
+        if v.get("kind") == "custom":
+            code, good = done.get(v["params"]["scene"]) or (None, [])
+            if v["params"]["act"] in good:
+                v["params"]["code"] = code
+    return [f"{n}: {a}" for n in scenes for a in scenes[n] if a not in (done.get(n) or (None, []))[1]]
 
 
 if __name__ == "__main__":  # python -m pipeline.custom: self-check; with a folder: draw that folder's job
@@ -224,6 +234,17 @@ if __name__ == "__main__":  # python -m pipeline.custom: self-check; with a fold
     seg = lambda act, **k: {"narration": "n", "visual": {"kind": "custom", "params": {"scene": "x", "act": act, **k}}}
     w = wanted({"segments": [seg("a", show="s"), {"visual": {"kind": "bar"}}], "short": {"segments": [seg("b"), seg("a")]}})
     assert list(w["x"]) == ["a", "b"] and w["x"]["a"] == {"show": "s", "narration": ["n", "n"]}
+    from unittest import mock
+    replies = iter(["one", {"problems": ["b is tiny"], "usable": ["a"]}, "two", {"problems": ["x"], "usable": []}, "three", {"problems": [], "usable": ["a", "b"]}])
+    def fake(code, acts, folder):
+        for s_ in SIZES:
+            open(os.path.join(folder, s_ + ".jpg"), "wb").write(b"x")
+        return []
+    script = {"segments": [seg("a"), seg("b")], "short": {"segments": []}}
+    with tempfile.TemporaryDirectory() as DRAWN, mock.patch("pipeline.scriptgen._ask", lambda *a: next(replies)), mock.patch.dict(globals(), test=fake):
+        assert draw("x", wanted(script)["x"], "t", "m", None) == ("three", ["a", "b"])
+    with mock.patch.dict(globals(), draw=lambda *a: ("js", ["a"])), mock.patch("anthropic.Anthropic"), mock.patch.dict(os.environ, ANTHROPIC_API_KEY="k"):
+        assert build(script, "t", "m") == ["x: b"] and [s_["visual"]["params"].get("code") for s_ in script["segments"]] == ["js", None]
     good = """kit.wall(); const b = kit.put(kit.scene, new kit.THREE.SphereGeometry(1.5), kit.std('#a05010'));
         return st => { b.position.x = kit.lerp(-2, 2, kit.ease(st.u)); };"""
     for code, says in ((good, None), (good.replace("b.position.x =", "b.position.x +="), "twice"), ("nope(", "failed"), ("kit.wall(); return st => {};", "empty")):

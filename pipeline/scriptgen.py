@@ -44,8 +44,10 @@ Rules:
 - SHORTS: the short's first visual is a real-life scene, or else a moving simulation or graph, never text or title. Its "hook" field
   (3-8 words, the question itself) stays pinned above the animation for the whole short, so it works with
   the sound off. For a puzzle, hold back the answer until about 70% of the way through, and just before the
-  reveal one line asks viewers to comment their guess. Length: 5-8 segments (30-60 s spoken) for one visual
-  fact, or 10-18 segments (90-170 s) for a puzzle that needs setting up and solving.
+  reveal one line asks viewers to comment their guess. Length: the shorter the better, because the
+  breakout math Shorts run 23-55 s: 4-7 segments (25-45 s spoken) for one visual fact, and at most 60 s spoken
+  for a puzzle. Cut steps, not clarity: if a puzzle can't be set up and solved clearly in 60 s, make the short
+  about its single most surprising step and leave the full working to the long video.
 - SERIES "We ran it 10,000 times": when a simulation visual shows the answer emerging, say so in the short
   ("We ran it 10,000 times."), not in the title.
 - TITLES EARN THE CLICK, for the long video and the short. Silently draft 5 for each and use the one a bored
@@ -55,13 +57,14 @@ Rules:
   pull. It must be true, and the video must pay it off.
   Weak (wordy, gives away the answer): "Positive on a 90% Accurate Test? 11 in 12 Are Healthy".
   Strong: "Tested Positive. Are You Sick?"
+  Short and bare usually wins: about six words, often a plain question with one number ("How Many Suns to End
+  Night?"). This is a target, not a cap: a longer title is fine when every word adds pull.
 - CLARITY BEATS EVERYTHING ELSE, in the long video and the short. A new viewer must always know what
   question we're answering and why the current step helps. So: (1) the first 1-2 lines state the whole puzzle
   in plain words, as complete sentences; (2) the next line says what we're about to do ("Let's test
   1,000 people and see."); (3) one small step per segment, each one saying why it's next ("To see why, start
   with the people who are actually sick."); (4) never introduce the twist until the simple version is clearly settled; (5) the
   reveal restates the question and the answer together. Every visual has a label saying what it shows.
-  A puzzle short is never squeezed under 80 s spoken.
 - The short should loop smoothly (Shorts replay automatically): its last line may lead back into the opening
   question, and its last visual returns to the first one's kind and params. But its FIRST line is always a
   complete sentence that makes sense to someone who just arrived; never start mid-sentence. No outro, no
@@ -183,7 +186,7 @@ def next_topic(past_titles, model, trends=""):
     out = _ask(client, model,
                "Suggest one new statistics/probability video topic, framed as a puzzle, paradox or surprising "
                "everyday question (not a course chapter), about a real thing viewers can watch happen on screen. It must be explainable with "
-               "these visuals (custom can draw a thing that isn't listed):\n" + CATALOG + '\nReturn ONLY JSON {"topic": str}',
+               "these visuals. Strongly prefer a topic whose real thing is one of the listed scenes; custom can try to draw another, but may fail:\n" + CATALOG + '\nReturn ONLY JSON {"topic": str}',
                f"Already covered: {past_titles}"
                + (f"\nPick something with the pull of what's trending:\n{trends}" if trends else ""))
     return out["topic"]
