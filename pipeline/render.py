@@ -268,10 +268,7 @@ if __name__ == "__main__":
     assert chunk_times(ch, [0.1, 0.4, 0.6, 0.9, 1.8, 2.0], 2.4) == [(0.1, 1.8), (1.8, 2.4)]  # waits out the pause
     assert chunk_times(ch, None, 3.0) == [(0.0, 2.0), (2.0, 3.0)]
     assert chunk_times(ch, [0.2, 1.0, 2.0], 3.0)[1][0] == 2.0  # fewer voice words than text words
-    print("ok")
 
-
-if __name__ == "__main__":  # python -m pipeline.render: self-check
     def seg(kind, **k):
         return {"visual": {"kind": kind}, **k}
     s = [seg("bar", thumb=True), seg("crowd"), seg("revolve", thumb=True)]
