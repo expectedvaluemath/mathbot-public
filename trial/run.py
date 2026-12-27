@@ -1,10 +1,10 @@
 import json, os, sys
 sys.path.insert(0, os.getcwd())
-import yaml
-from pipeline import followups, scriptgen
-cfg, state = yaml.safe_load(open("config.yaml")), json.load(open("state.json"))
-topics = yaml.safe_load(open("topics.yaml"))
+import anthropic, yaml
+from pipeline import followups, youtube
+cfg = yaml.safe_load(open("config.yaml"))
+old = json.load(open("trial/out.json"))["topics"]
+print(followups.check(anthropic.Anthropic(), cfg["model"], [old[4], old[6], old[8]]))
+print(youtube.views(["v8m3xJc8__c", "1_evMQUuazg"]))
+state, topics = json.load(open("state.json")), yaml.safe_load(open("topics.yaml"))
 followups.add(cfg["follow_ups"], state, topics, cfg["model"])
-s, issues = scriptgen.write_script(topics[0], [v["title"] for v in state["videos"]], cfg["model"])
-json.dump({"topics": topics, "script": s, "issues": issues}, open("trial/out.json", "w"), indent=1)
-# rerun

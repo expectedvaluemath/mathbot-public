@@ -1,7 +1,10 @@
 """Double down on winners: when one of our Shorts takes off, queue 2-3 related but distinct topics."""
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from statistics import median
+
+from .scriptgen import _ask
 
 
 def winner(videos, views, now, min_ratio=3, min_views=500):
@@ -31,8 +34,8 @@ def enqueue(topics, new, after=""):
 def ideas(video, views, usual, past_titles, queued, model):
     import anthropic
     from .scenes import CATALOG
-    from .scriptgen import _ask
-    out = _ask(anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"]), model,
+    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    out = _ask(client, model,
                "You plan videos for a YouTube channel that explains math, statistics and probability with animated "
                "simulations. One of its Shorts took off. Work out what likely pulled viewers in (the kind of question, the "
                "situation, the surprise), then suggest 2 or 3 follow-up topics for people who enjoyed it.\n"
@@ -49,7 +52,19 @@ def ideas(video, views, usual, past_titles, queued, model):
                f"The Short that took off: \"{video.get('short_title') or video['title']}\" ({views:,} views; our usual is "
                f"{usual:,.0f}). Its topic: {video.get('topic', '')}\n\nAlready made: {past_titles}\n\nAlready queued: {queued}")
     print("follow-ups: why it worked:", out.get("why"))
-    return [t for t in out["topics"] if isinstance(t, str)][:3]
+    return check(client, model, [t for t in out["topics"] if isinstance(t, str)][:3])
+
+
+def check(client, model, topics):
+    """Re-solve each topic from scratch: the scriptwriter takes a topic's answer as given, so a wrong one must not get in."""
+    out = _ask(client, model,
+               "You are a strict math editor. Each item is a video topic with a claimed answer. Solve each one yourself from "
+               "scratch, step by step, before you look at its claim (for a race or a waiting time, go through what happens after "
+               "each outcome). Then return the topics in order: unchanged if everything in it is right; with the numbers and "
+               "reasoning corrected if the true answer is still surprising; or null if the true answer makes it a dull video. "
+               'Return ONLY JSON {"notes": [str], "topics": [str or null]}', json.dumps(topics))
+    print("follow-ups: math check:", out.get("notes"))
+    return [t for t in out["topics"] if isinstance(t, str)]
 
 
 def add(cfg, state, topics, model):
@@ -57,9 +72,7 @@ def add(cfg, state, topics, model):
     try:
         from . import youtube
         ids = [v["yt_short_id"] for v in state["videos"] if v.get("yt_short_id")][-20:]
-        items = youtube.client().videos().list(part="statistics,status", id=",".join(ids)).execute()["items"]
-        views = {i["id"]: int(i["statistics"].get("viewCount", 0)) for i in items if i["status"]["privacyStatus"] == "public"}
-        won = winner(state["videos"], views, datetime.now(timezone.utc), cfg.get("min_ratio", 3), cfg.get("min_views", 500))
+        won = winner(state["videos"], youtube.views(ids), datetime.now(timezone.utc), cfg.get("min_ratio", 3), cfg.get("min_views", 500))
         if not won:
             print("follow-ups: no new winner")
             return
