@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .scenes import CATALOG
 
+NOTES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "style_notes.md")  # from the weekly competitor review
 KINDS = {
     "surprise": "the most surprising thing that happens in the video, already happening on screen",
     "mishap": "something goes wrong for someone right now: a pane shatters, a streak breaks, a sure bet loses",
@@ -28,6 +29,7 @@ Each opening is 1 or 2 segments that replace the first "replaces" segments of th
 - Clear at once. A stranger who has seen nothing else must know what the thing is and what is being asked. By the end of the opening the
   whole question has been said in plain words, including any rule or number needed to understand it. Surprising but confusing is a failure.
 - Never give away the answer. Show the strange event, not the explanation or the final number.
+- At most one or two numbers in the first line, and none a stranger can't read at once ("odds of 1.60" means nothing yet; "bet $20, get $32" does).
 - True, and the rest of the script must still make sense right after it: nothing repeated, nothing it relies on lost. If a replaced segment
   held a needed fact, say that fact in the opening.
 - Picture: a real-life scene from the catalog that shows the video's subject, large, with something happening within the first second (never title,
@@ -36,6 +38,7 @@ Each opening is 1 or 2 segments that replace the first "replaces" segments of th
   second). One clear subject, no clutter. Reuse "custom" acts only exactly as they are in the script. Scene results are random unless a param fixes them, so
   don't claim a result the params don't guarantee.
 - "hook": the question pinned on screen, 3 to 8 words, naming the thing. It must fit the first line without repeating it word for word.
+- "replaces" is 0 to 3 and leaves at least two segments of the short after the opening.
 - The openings must really differ: another moment, another picture or another angle, not the same line reworded. Never copy other channels' wording.
 
 Visuals catalog (use exact kinds and params):
@@ -58,14 +61,14 @@ or doesn't join up with the line that comes next. Otherwise "".
 Return ONLY JSON: {"scores": [{"id": str, "about": str, "clear": num, "stay": num, "flaw": str}]}"""
 
 
-def choose(options, scores, recent):
+def choose(options, scores, recent, floor=7):
     """The option most people would stay for, out of the clear ones. Kinds used in the last two Shorts wait their turn, both for variety
     and so that every kind gets tried. None if no option is clear enough."""
     by_id = {s["id"]: s for s in scores}
     good = [(o, by_id[o["id"]]) for o in options if o["id"] in by_id]
-    good = [(o, s) for o, s in good if not s.get("flaw") and float(s["clear"]) >= 7]
+    good = [(o, s) for o, s in good if not s.get("flaw") and float(s["clear"]) >= floor]
     good = [(o, s) for o, s in good if o["kind"] not in recent[-2:]] or good
-    return max(good, key=lambda x: (float(x[1]["stay"]), float(x[1]["clear"])))[0] if good else None
+    return max(good, key=lambda x: float(x[1]["stay"]) + float(x[1]["clear"]) / 2)[0] if good else None
 
 
 def valid(o, segments):
@@ -76,30 +79,52 @@ def valid(o, segments):
             and segs[0]["visual"]["kind"] not in ("title", "text", "equation"))
 
 
-def improve(client, script, model, notes="", results="", recent=()):
+def judge(client, model, options, short, results):
+    """Scores for the options, in random order so that the judge can't tell which one is the script's own."""
+    from .scriptgen import _ask
+    options = random.sample(options, len(options))
+    shown = [{"id": o["id"], "picture": o["sees"], "pinned text": o["hook"], "voice": [s["narration"] for s in o["segments"]],
+              "next line": short["segments"][o["replaces"]]["narration"]} for o in options]
+    scores = _ask(client, model, JUDGE, json.dumps(shown, ensure_ascii=False)
+                  + (f"\n\nHow real viewers reacted to our earlier openings:\n{results}" if results else ""))["scores"]
+    scores = [s for s in scores if s["id"] in {o["id"] for o in options}]
+    for s in scores:
+        o = next(o for o in options if o["id"] == s["id"])
+        print(f"opening {s['id']}: stay {s['stay']}, clear {s['clear']}, {o['kind']}: {o['segments'][0]['narration']!r} {s.get('flaw') or ''}")
+    return scores
+
+
+def improve(client, script, model, results="", recent=()):
     """Give script["short"] its best opening, in place. A failure keeps the script's own."""
     from .scriptgen import _ask
-    short = script["short"]
+    short, recent = script["short"], list(recent)
     try:
-        out = _ask(client, model, WRITER, json.dumps({"title": script["title"], "short": short}, separators=(",", ":"))
-                   + (f"\n\nHow our earlier openings did with real viewers:\n{results}" if results else "")
-                   + (f"\n\nHouse style notes, from what works on other channels:\n{notes}" if notes else ""))
-        own = out.get("current_kind") if out.get("current_kind") in KINDS else "stakes"
-        options = [{"kind": own, "hook": short.get("hook", ""), "replaces": 2, "segments": short["segments"][:2],
-                    "sees": out.get("current_sees", ""), "own": True}] + [o for o in out["openings"] if valid(o, short["segments"])]
-        random.shuffle(options)  # the judge must not learn which one is the script's own
-        for i, o in enumerate(options):
-            o["id"] = "ABCDEFGHIJ"[i]
-        shown = [{"id": o["id"], "picture": o["sees"], "pinned text": o["hook"], "voice": [s["narration"] for s in o["segments"]],
-                  "next line": short["segments"][o["replaces"]]["narration"] if o["replaces"] < len(short["segments"]) else ""} for o in options]
-        scores = _ask(client, model, JUDGE, json.dumps(shown, ensure_ascii=False)
-                      + (f"\n\nHow real viewers reacted to our earlier openings:\n{results}" if results else ""))["scores"]
-        for s in scores:
-            o = next((o for o in options if o["id"] == s["id"]), None)
-            if o:
-                print(f"opening: stay {s['stay']}, clear {s['clear']}, {o['kind']}{' (script)' if o.get('own') else ''}: "
-                      f"{o['segments'][0]['narration']!r} {s.get('flaw') or ''}")
-        best = choose(options, scores, list(recent))
+        notes = open(NOTES).read() if os.path.exists(NOTES) else ""
+        ask = json.dumps({"title": script["title"], "short": short}, separators=(",", ":")) \
+            + (f"\n\nHow our earlier openings did with real viewers:\n{results}" if results else "") \
+            + (f"\n\nHouse style notes, from what works on other channels:\n{notes}" if notes else "")
+        options, scores, best = [], [], None
+        for second in (False, True):  # a second go, with the judge's remarks, if nothing won the judge over
+            tried = [{"pinned text": o["hook"], "voice": [g["narration"] for g in o["segments"]],
+                      **{k: s.get(k) for k in ("about", "clear", "stay", "flaw")}} for s in scores for o in options if o["id"] == s["id"]]
+            out = _ask(client, model, WRITER, ask + (
+                "\n\nA test viewer was not won over by these (\"about\" is what they thought the video was about):\n"
+                + json.dumps(tried, ensure_ascii=False) + "\nWrite 4 better ones that fix what lost them. If they were confused, use a simpler "
+                "moment with fewer numbers and no terms a stranger wouldn't know." if second else ""))
+            new = [o for o in out["openings"] if valid(o, short["segments"])]
+            print(f"openings: {len(new)} of {len(out['openings'])} usable")
+            if not second:
+                own = out.get("current_kind") if out.get("current_kind") in KINDS else "stakes"
+                new.append({"kind": own, "hook": short.get("hook", ""), "replaces": min(2, len(short["segments"]) - 1),
+                            "segments": short["segments"][:2], "sees": out.get("current_sees", ""), "own": True})
+            for o in new:
+                o["id"] = f"v{len(options) + 1}"
+                options.append(o)
+            scores += judge(client, model, new, short, results) if new else []
+            best = choose(options, scores, recent)
+            if best and float(next(s for s in scores if s["id"] == best["id"])["stay"]) >= 6:
+                break
+        best = best or choose(options, scores, recent, floor=0)  # none is really clear: the best of what there is
         if best and not best.get("own"):
             short["segments"] = best["segments"] + short["segments"][best["replaces"]:]
             short["hook"] = best["hook"]
@@ -156,7 +181,7 @@ if __name__ == "__main__":
     opt = [{"id": "A", "kind": "dare"}, {"id": "B", "kind": "stakes"}, {"id": "C", "kind": "mishap"}]
     sc = [{"id": "A", "clear": 9, "stay": 6}, {"id": "B", "clear": 8, "stay": 8, "flaw": ""}, {"id": "C", "clear": 5, "stay": 10}]
     assert choose(opt, sc, [])["id"] == "B"  # C pulls hardest but is unclear
-    assert choose(opt, sc, ["stakes"])["id"] == "A" and choose(opt[1:], sc, ["stakes"])["id"] == "B"  # variety, unless it's the only good one
+    assert choose(opt, sc, [], floor=0)["id"] == "C" and choose(opt, sc, ["stakes"])["id"] == "A" and choose(opt[1:], sc, ["stakes"])["id"] == "B"  # variety, unless it's the only good one
     assert choose(opt, [{**s, "flaw": "x"} for s in sc], []) is None
     seg = {"narration": "x", "visual": {"kind": "coins", "params": {}}}
     ok = {"kind": "dare", "hook": "h", "replaces": 1, "segments": [seg]}
@@ -174,6 +199,18 @@ if __name__ == "__main__":
     with patch("pipeline.scriptgen._ask", fake):
         improve(None, script, "m")
     assert [s["narration"] for s in script["short"]["segments"]] == ["boom", "c", "d"] and script["short"]["hook"] == "new?" and script["short"]["opening"] == "mishap"
+
+    weak = {"title": "T", "short": {"hook": "old?", "segments": [{**seg, "narration": n} for n in "abcd"]}}
+    asked = []
+    def slow(client, model, system, user):  # nothing wins at first: the writer gets the remarks and a second go
+        if system is WRITER:
+            asked.append(user)
+            return {"openings": [{**ok, "segments": [{**seg, "narration": f"try{len(asked)}"}], "sees": "s"}]}
+        return {"scores": [{"id": o["id"], "clear": 9, "stay": 9} if o["voice"][0] == "try2" else
+                           {"id": o["id"], "clear": 9, "stay": 3, "flaw": "dull"} for o in json.loads(user)]}
+    with patch("pipeline.scriptgen._ask", slow):
+        improve(None, weak, "m")
+    assert len(asked) == 2 and '"flaw": "dull"' in asked[1] and weak["short"]["segments"][0]["narration"] == "try2"
     before = json.dumps(script)
     with patch("pipeline.scriptgen._ask", side_effect=ValueError("bad reply")):
         improve(None, script, "m")
