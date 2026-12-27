@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q pyyaml anthropic requests google-api-python-client google-auth
+      - run: pip install -q numpy matplotlib pillow scipy pyyaml anthropic requests google-api-python-client google-auth
       - run: python trial/run.py > trial/log.txt 2>&1 || true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
