@@ -247,10 +247,14 @@ function wall() {
   const rim = new THREE.DirectionalLight('#6aa8ff', .9);
   rim.position.set(8, 3, 3);
   S.add(key, rim, new THREE.HemisphereLight('#93a9d8', '#20140a', .55));
+  return back;  // scenes whose things rest on the wall move it right behind them, so each shadow touches its owner
 }
 
+// puts o where it looks centred over (x, y) at any depth: perspective would push what is nearer away from the middle
+const over = (o, x, y, z) => o.position.set(x * (1 - z / DIST), y * (1 - z / DIST), z);
+
 function crowd({icon, n}) {
-  wall();
+  const back = wall();
   const O = new THREE.Object3D(), tint = new THREE.Color();
   const mat = () => std('#ffffff', {roughness: .6});
   const parts = [];  // [mesh, x, y, z] in units of the figure's size
@@ -278,6 +282,7 @@ function crowd({icon, n}) {
     part(new THREE.SphereGeometry(.166, 20, 12, 0, 6.3, 0, 1.45), plain('#241a16'), 0, .345, -.015);
   }
   paint = st => {
+    back.position.z = -.35 * Math.min(...st.items.map(q => q[2]));
     st.items.forEach(([x, y, size, color, walk], i) => {
       tint.set(color);
       for (const [mesh, dx, dy, dz, tinted] of parts) {
@@ -298,7 +303,10 @@ function crowd({icon, n}) {
 }
 
 function coins({n}) {
-  wall();
+  const back = wall();
+  const lamp = S.children.find(o => o.isSpotLight), high = tall ? 20 : 13;  // high enough that no coin mirrors it
+  lamp.position.set(0, high, DIST);  // as far away as the camera, so a tossed coin's shadow can stay exactly on its circle
+  lamp.intensity *= tall ? 1.67 : 1.13;
   const gold = std('#e0922a', {metalness: .6, roughness: .5, envMapIntensity: 2}), silver = std('#98a3b4', {metalness: .6, roughness: .5, envMapIntensity: 2});
   const face = (t, m) => new THREE.MeshStandardMaterial({map: label(t, '#1a1206'), transparent: true, roughness: .5});
   const H_ = face('H'), T_ = face('T'), all = [...Array(n)].map(() => {
@@ -319,17 +327,19 @@ function coins({n}) {
   paint = st => st.items.forEach(([x, y, r, angle, lift, shown], i) => {
     const {g, ring} = all[i];
     g.visible = !!shown;
-    g.position.set(x, y + lift, .3 + lift * .9);
+    back.position.z = -.16 * r;
+    const z = Math.max(r * Math.abs(Math.sin(angle)), DIST * lift / (high + lift));  // clear of the wall as it turns; as near as puts its shadow on the circle
+    over(g, x, y + lift, z);
     g.scale.setScalar(r);
     g.rotation.x = angle;
-    ring.position.set(x, y, -.6);
+    over(ring, x, y, -.16 * r);
     ring.scale.setScalar(r);
   });
 }
 
 function dice({n}) {
-  wall();
-  const ivory = std('#d9d4c8', {roughness: .7}), ink = std('#15171d', {roughness: .4}), pip = new THREE.SphereGeometry(.09, 18, 12);
+  const back = wall();
+  const ivory = std('#bfbab0', {roughness: .7}), ink = std('#15171d', {roughness: .4}), pip = new THREE.SphereGeometry(.09, 18, 12);
   const grid = {1: [[0, 0]], 2: [[-1, 1], [1, -1]], 3: [[-1, 1], [0, 0], [1, -1]], 4: [[-1, 1], [1, 1], [-1, -1], [1, -1]],
     5: [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]], 6: [[-1, 1], [1, 1], [-1, 0], [1, 0], [-1, -1], [1, -1]]};
   // turning the whole die by turn[v] brings face v to the front; opposite faces add up to 7
@@ -340,7 +350,11 @@ function dice({n}) {
     for (const v in grid) {
       const side = new THREE.Group();
       side.rotation.set(-turn[v][0], -turn[v][1], 0);
-      for (const [a, b] of grid[v]) put(side, pip, ink, a * .26, b * .26, .5).scale.z = .22;
+      for (const [a, b] of grid[v]) {
+        const dot = put(side, pip, ink, a * .26, b * .26, .5);
+        dot.scale.z = .22;
+        dot.castShadow = false;  // the dots left bright spots in the die's own shadow
+      }
       g.add(side);
     }
     S.add(g);
@@ -349,7 +363,8 @@ function dice({n}) {
   const showing = v => new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn[v], 0));
   const roll = new THREE.Quaternion(), axis = new THREE.Vector3();
   paint = st => st.items.forEach(([x, y, size, value, from, u, lift], i) => {  // from the last face to the next, plus two whole turns
-    all[i].position.set(x, y + lift, .2 + lift);
+    back.position.z = -size / 2;
+    over(all[i], x, y + lift, lift + .37 * size * Math.min(1, 16 * u * (1 - u)));  // a tumbling die's corners need more room than its faces
     all[i].scale.setScalar(size);
     axis.set(1, i % 2 ? .6 : -.6, .3).normalize();
     all[i].quaternion.copy(showing(from).slerp(showing(value), u)).premultiply(roll.setFromAxisAngle(axis, 4 * Math.PI * u));
@@ -357,7 +372,7 @@ function dice({n}) {
 }
 
 function loot({n}) {
-  wall();
+  const back = wall();
   const wood = c => std(c, {roughness: .5}), geo = new RoundedBoxGeometry(.86, .5, .7, 3, .05), top = new RoundedBoxGeometry(.94, .2, .78, 3, .06);
   const star = new THREE.Shape();
   for (let i = 0; i < 10; i++) star[i ? 'lineTo' : 'moveTo'](...[Math.cos, Math.sin].map(f => f(Math.PI / 2 + i * Math.PI / 5) * (i % 2 ? .2 : .46)));
@@ -375,6 +390,7 @@ function loot({n}) {
   });
   paint = st => st.items.forEach(([x, y, size, open, win], i) => {
     const {g, lid, s, m} = all[i];
+    back.position.z = -.5 * size;
     g.position.set(x, y, 0);
     g.scale.setScalar(size);
     g.rotation.x = .22;
