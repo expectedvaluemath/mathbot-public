@@ -181,7 +181,7 @@ def next_topic(past_titles, model, trends=""):
     out = _ask(client, model,
                "Suggest one new statistics/probability video topic, framed as a puzzle, paradox or surprising "
                "everyday question (not a course chapter), about a real thing viewers can watch happen on screen. It must be explainable with "
-               "these visuals (custom can draw a thing that isn't listed):\n" + CATALOG + '\nReturn ONLY JSON {"topic": str}',
+               "these visuals. Strongly prefer a topic whose real thing is one of the listed scenes; custom can try to draw another, but may fail:\n" + CATALOG + '\nReturn ONLY JSON {"topic": str}',
                f"Already covered: {past_titles}"
                + (f"\nPick something with the pull of what's trending:\n{trends}" if trends else ""))
     return out["topic"]
