@@ -341,6 +341,13 @@ SCENES = {
     "coins": lambda ax, p, rng: text(ax, {"lines": ["flipping coins"]}, rng),
     "dice": lambda ax, p, rng: text(ax, {"lines": [f"rolling {p.get('dice', 2)} dice"]}, rng),
     "loot_boxes": lambda ax, p, rng: text(ax, {"lines": [f"opening {p.get('tries', 100)} boxes"]}, rng),
+    "dial": lambda ax, p, rng: text(ax, {"lines": ["spinning a dial"]}, rng),
+    "pizza": lambda ax, p, rng: text(ax, {"lines": ["1 + 1/2 + ..."]}, rng),
+    "calculator": lambda ax, p, rng: text(ax, {"lines": [f"{p.get('fn', 'sin')}({p.get('x', 37)})"]}, rng),
+    "hill": lambda ax, p, rng: text(ax, {"lines": ["standing on a hill"]}, rng),
+    "rubber_sheet": lambda ax, p, rng: text(ax, {"lines": ["stretching a rubber sheet"]}, rng),
+    "pin_board": lambda ax, p, rng: regression(ax, p, rng),
+    "custom": lambda ax, p, rng: text(ax, {"lines": [p.get("title", "")]}, rng),
     "vector_field": lambda ax, p, rng: text(ax, {"lines": [FIELDS.get(p.get("field"), FIELDS["rotation"])[1]]}, rng),
 }
 
@@ -358,6 +365,30 @@ coins {flips: up to 30, p, first: e.g. "HHHHH"} - real coin tosses that land one
   first fixes the opening results, the rest are random
 dice {dice: up to 12, rolls: up to 8} - dice tumble, land and are totalled
 loot_boxes {p: float, tries: up to 200} - a wall of boxes opened one by one, wins glow; for rare drops and lotteries
+dial {mode, max, spins: up to 12, target, within, sectors: [{label, share}]} - a big dial with a spinning needle that slows
+  down and stops at a random spot; for anything continuous (0 to max), or with sectors for wheels, spinners and roulette.
+  The needle stays where it stopped for the next dial segment. modes: spin (target/within lights up a zone and counts
+  the hits, within 0 = exactly target) | zoom (closes in on the tip where it stopped: another decimal every time)
+pizza {series: "geometric"|"harmonic", first: 1|0.5, terms} - slices of 1, 1/2, 1/4... (or 1, 1/2, 1/3...) drop onto plates
+  with a running total. geometric: up to 9 terms, never fills the last plate; harmonic: up to 31 terms, 4 terms pass 2,
+  11 pass 3, 31 pass 4
+calculator {mode, fn: "sin"|"cos"|"exp", x: number (degrees for sin and cos, 0-5 for exp)} - a pocket calculator.
+  modes: press (the keys are pressed, the answer appears) | inside (it adds up x, x^3/6, x^5/120... term by term until every digit is right)
+hill {mode, blindfold: bool} - a person on a hillside with a valley below. modes: stand | slopes (arrows fan out from their
+  feet, one slope per direction) | downhill (blindfolded, steps down the steepest slope to the bottom: gradient descent)
+rubber_sheet {matrix: [[a, b], [c, d]] (entries within 3)} - a rubber sheet with a face and arrows printed on it is stretched by
+  the matrix; arrows that keep their direction (eigenvectors) light up. Good ones: [[2, 1], [1, 2]], [[2, 0], [0, 0.5]]
+pin_board {n: up to 80, slope, intercept, noise, xlabel, ylabel, samples: up to 12} - pins on a cork board and a string pulled
+  tight along the best line; with samples, new points are drawn each time and every string stays, showing how far the line can move
+custom {scene, act, show, title} - ANY OTHER THING, drawn in 3D for this video by an animator who reads your description. Use it
+  whenever the topic is about a thing not listed above. scene: a short name; every segment with the same name shares one
+  place and one set of objects, so use ONE scene (two at most) for the whole script, long video and short together. act: a short name for
+  what happens in this segment; reuse an act to show it again, at most 5 different acts. show: 1-3 sentences on what is seen from start to end
+  (the objects, what moves, exact counts and numbers to draw). title: the short text above it (optional).
+  Describe the real thing doing something, close up: one simple action per act, with a handful of large objects. Never ask it for
+  timelines, axes, charts, tallies or rows of tiny dots or labels: the chart visuals below do those, in a segment of their own.
+  An act that plays while a question is asked must not show or label the answer; give the answer its own act or visual
+  Next to "params" also give "fallback": {"kind", "params"}, another visual from this catalog, used only if the drawing fails
 CHARTS AND TEXT:
 title {text, subtitle}
 text {lines: [up to 4 short lines]}

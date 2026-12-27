@@ -143,9 +143,10 @@ def pick(flagged, past_titles, model):
                "You spot early math trends for a faceless YouTube channel that explains math, statistics and probability "
                "with animated simulations. From the items below, which are rising fast right now, choose the ONE that "
                "would make a strong video for this channel while interest is still climbing, or none. Only choose it if "
-               "the math is real and explainable with these visuals:\n" + CATALOG +
+               "the math is real, there is a real thing viewers can watch act it out, and it is explainable with these visuals "
+               "(custom can draw a thing that isn't listed):\n" + CATALOG +
                "\nSkip news with no math in it, homework help, memes, and anything we've already covered. Frame the topic "
-               "as a puzzle, paradox or surprising question, and name the visuals to use. "
+               "as a puzzle, paradox or surprising question, and name the real thing to show. "
                'Return ONLY JSON {"topic": str or null, "why": str}',
                f"Already covered: {past_titles}\n\nRising now:\n" + "\n".join(f"- [{f['source']}] {f['title']} ({f['note']})" for f in flagged))
     print("early trends pick:", out.get("topic"), "-", out.get("why"))
