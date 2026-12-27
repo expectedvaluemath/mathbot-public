@@ -7,8 +7,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.font_manager import FontProperties
+from matplotlib.textpath import TextPath
 
-from .scenes import SCENES, BG, FG
+from .scenes import CHARTS, SCENES, BG, FG
 
 FORMATS = {"long": (1920, 1080), "vertical": (1080, 1920)}
 PAD = 0.35  # seconds of breathing room after each line
@@ -90,26 +92,37 @@ def render(segments, durations, audio_wav, out_mp4, fmt="long", fps=24, seed=7, 
     plt.close(fig)
 
 
+def thumb_segment(segments):
+    """The segment that shows the video's subject: the one the script marked, else the first that shows a thing
+    instead of a chart. None if there is neither."""
+    chart = lambda s: (s.get("visual") or {}).get("kind") in CHARTS
+    s = min(segments, key=lambda s: (chart(s), not s.get("thumb")))
+    return None if chart(s) and not s.get("thumb") else s
+
+
 def _best_frame(video, out_png, n=12):
-    """The most colourful frame between 20% and 85% of the video (busy animation beats an empty transition)."""
+    """The most colourful frame between 20% and 85% of the video (busy animation beats an empty transition),
+    cropped to a square around its colourful part."""
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                          "-of", "csv=p=0", video]))
     best, score = None, -1
     for k in range(n):
         f = f"{out_png}.f{k}.png"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{dur * (0.2 + 0.65 * k / (n - 1)):.2f}", "-i", video,
-                        "-frames:v", "1", "-vf", "scale=1280:720", f], check=True)
+                        "-frames:v", "1", "-vf", "scale=1920:1080", f], check=True)
         img = plt.imread(f)[:, :, :3]
         sat = img.max(axis=2) - img.min(axis=2)  # rough colourfulness
-        sat[:90] = sat[-130:] = 0  # ignore titles/readouts at the top and burned captions at the bottom
+        sat[:135] = sat[-195:] = 0  # ignore titles/readouts at the top and burned captions at the bottom
         if sat.mean() > score:
             best, score = (img, sat), sat.mean()
     img, sat = best
-    # square crop around the colourful part, so the hero object fills the right side
     ys, xs = np.nonzero(sat > 0.25)
-    cy, cx = (int(np.median(ys)), int(np.median(xs))) if len(xs) else (360, 640)
-    half = 300
-    cy, cx = min(max(cy, half), 720 - half), min(max(cx, half), 1280 - half)
+    if not len(xs):
+        raise ValueError("nothing to see in the video")  # the caller makes a text-only thumbnail
+    (y0, y1), (x0, x1) = np.percentile(ys, [1, 99]), np.percentile(xs, [1, 99])
+    half = int(np.clip(max(y1 - y0, x1 - x0) * 0.6, 330, 540))  # the whole object, with a little air
+    cy = int(np.clip((y0 + y1) / 2, half, 1080 - half))
+    cx = int(np.clip((x0 + x1) / 2, half, 1920 - half))
     return img[cy - half:cy + half, cx - half:cx + half]
 
 
@@ -129,19 +142,21 @@ def thumbnail(text, out_png, video=None):
     bg = np.array(matplotlib.colors.to_rgb(BG)) * (1 - 0.35 * glow) + np.array(matplotlib.colors.to_rgb(A)) * 0.35 * glow
     ax.imshow(bg, extent=(0, W, H, 0))
     if video:
-        img = _best_frame(video, out_png)  # 600x600
+        img = _best_frame(video, out_png)
         n = img.shape[0]
         u = np.linspace(0, 1, n)
-        alpha = (np.clip(u * 3, 0, 1)[None, :] * np.clip((1 - abs(u - 0.5) * 2) * 2.2 - 0.15, 0, 1)[:, None])[..., None]
-        ax.imshow(np.concatenate([img, alpha], axis=2), extent=(W - 720, W - 20, H - 10, 10))
+        alpha = (np.clip(u * 12, 0, 1)[None, :] * np.clip((1 - abs(u - 0.5) * 2) * 2.2 - 0.15, 0, 1)[:, None])[..., None]
+        ax.imshow(np.concatenate([img, alpha], axis=2), extent=(W - 620, W, 670, 50))
     lines = textwrap.wrap(text.upper(), 10)[:3]
     key = next((i for i, l in enumerate(lines) if any(ch.isdigit() for ch in l)), len(lines) - 1)
-    size = min(112, 560 / (0.62 * max(len(l) for l in lines)))  # longest line fits the left ~560 px
+    font = FontProperties(family=["Inter Display", "Inter", "DejaVu Sans"], weight="bold")
+    wide = max(TextPath((0, 0), l, size=72, prop=font).get_extents().width for l in lines)  # at 72 pt
+    size = min(112, 72 * 560 / (wide * 100 / 72))  # the longest line fits the left 560 px (100 dpi), clear of the picture
     step = size * 1.75
     y0 = H / 2 - step * (len(lines) - 1) / 2
     shadow = [pe.withSimplePatchShadow(offset=(4, -4), alpha=0.6, shadow_rgbFace=BG)]
     for i, line in enumerate(lines):
-        kw = dict(fontsize=size, weight="bold", family=["Inter Display", "Inter", "DejaVu Sans"], va="center", ha="left")
+        kw = dict(fontproperties=font, fontsize=size, va="center", ha="left")
         if i == key:
             ax.text(60, y0 + i * step, line, color=BG, **kw,
                     bbox=dict(boxstyle="round,pad=0.18,rounding_size=0.25", fc=C, ec="none"))
@@ -258,6 +273,13 @@ if __name__ == "__main__":
     assert chunk_times(ch, [0.1, 0.4, 0.6, 0.9, 1.8, 2.0], 2.4) == [(0.1, 1.8), (1.8, 2.4)]  # waits out the pause
     assert chunk_times(ch, None, 3.0) == [(0.0, 2.0), (2.0, 3.0)]
     assert chunk_times(ch, [0.2, 1.0, 2.0], 3.0)[1][0] == 2.0  # fewer voice words than text words
+
+    def seg(kind, **k):
+        return {"visual": {"kind": kind}, **k}
+    s = [seg("bar", thumb=True), seg("crowd"), seg("revolve", thumb=True)]
+    assert thumb_segment(s) is s[2] and thumb_segment(s[:2]) is s[1] and thumb_segment(s[:1]) is s[0]
+    assert thumb_segment([seg("bar")]) is None
+
     import os
     import tempfile
     p = os.path.join(tempfile.mkdtemp(), "a.ass")

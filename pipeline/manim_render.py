@@ -7,7 +7,7 @@ import tempfile
 
 import numpy as np
 from .render import LEAD
-from .scenes import FIELDS, FUNCS, FUNCS3, SERIES, TAYLOR0
+from .scenes import FIELDS, FUNCS, FUNCS3, SERIES, SOLIDS, TAYLOR0
 from manim import (DEGREES, DOWN, IN, LEFT, RIGHT, UP, ApplyMatrix, Arrow, ArrowVectorField, Axes, Circle, Create,
                    DashedLine, Dot, Dot3D, FadeIn, FadeOut, Flash, GrowArrow, GrowFromCenter, GrowFromEdge,
                    LaggedStart, Line, Line3D, MoveAlongPath, NumberPlane, ParametricFunction, Polygon, Prism,
@@ -23,8 +23,11 @@ V_TOP = 2.4  # Shorts: scene labels sit below the pinned question (header)
 L_TOP = 1.15  # long videos: scene labels sit below the pinned formula/concept line
 
 
+PLAIN = False  # labels are laid out but invisible, for the thumbnail's picture
+
+
 def T(s, size=40, color=FG, weight="NORMAL"):
-    return Text(str(s), font=FONT, font_size=size, color=color, weight=weight)
+    return Text(str(s), font=FONT, font_size=size, color=color, weight=weight, fill_opacity=0 if PLAIN else 1)
 
 
 def axes(vertical, x_range, y_range, xlabel="", ylabel="", log_x=False):
@@ -136,7 +139,7 @@ FLOWS = {"glass_bridge", "crowd", "coins", "dice", "loot_boxes",  # scenes that 
          "dial", "pizza", "calculator", "hill", "rubber_sheet", "pin_board", "custom",
          "bar", "drop_chance", "law_of_large_numbers", "clt_dice", "birthday"}
 
-from .life import LIFE, enter, hero_in, leave  # noqa: E402
+from .life import LIFE, _text, enter, hero_in, leave  # noqa: E402
 from . import props  # noqa: E402,F401  adds its scenes to LIFE
 
 
@@ -677,8 +680,7 @@ def s_series(sc, p, b, v, rng):
 
 
 def s_revolve(sc, p, b, v, rng):
-    name = p.get("f") if p.get("f") in FUNCS else "sqrt"
-    f, _, _, xr, yr = FUNCS[name]
+    f, _, _, xr, yr = SOLIDS[p.get("f", "sqrt")]  # an unknown f fails (text fallback): another shape would be a wrong picture
     lo, hi = float(p.get("a", max(xr[0], 0.01))), float(p.get("b", xr[1]))
     lo, hi = max(xr[0], min(lo, hi), 1e-3), min(xr[1], max(lo, hi))
     if hi - lo < 0.5:
@@ -910,8 +912,12 @@ SCENES = {"title": s_title, "text": s_text, "equation": s_equation, "monty_hall"
 # scenes that can grow out of the shapes the previous one left (see life.enter)
 
 
-def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", header=""):
-    """Silent video whose segment timing matches `durations` exactly, after LEAD extra seconds at the start."""
+def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", header="", plain=False):
+    """Silent video whose segment timing matches `durations` exactly, after LEAD extra seconds at the start.
+    plain: the pictures only, without any text."""
+    global PLAIN
+    PLAIN = plain
+    _text.cache_clear()  # it holds labels made with the other setting
     durations = [durations[0] + LEAD, *durations[1:]]
     vertical = fmt == "vertical"
     rng = np.random.default_rng(seed)
@@ -925,7 +931,7 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                 h.arrange(DOWN, buff=0.2)  # one line if it fits, else two even ones, never a single word left over
                 self.add_fixed_in_frame_mobjects(h.scale_to_fit_width(min(h.width, 8.2)).next_to(UP * 6.15, UP, buff=0))
             prog = VGroup()
-            if not vertical:  # chapter strip: one dot per segment (Shorts skip it so the loop seam stays invisible)
+            if not vertical and not plain:  # chapter strip: one dot per segment (Shorts skip it so the loop seam stays invisible)
                 prog = VGroup(*[Dot(radius=0.07, color=MUTED, fill_opacity=0.35) for _ in segments]) \
                     .arrange(RIGHT, buff=0.32).to_edge(DOWN, buff=0.25)
                 self.add_fixed_in_frame_mobjects(prog)
@@ -937,7 +943,7 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                 vis = seg.get("visual") or {}
                 end += dur
                 anims = []
-                if not vertical:
+                if not vertical and not plain:
                     anims = [prog[i].animate.set_fill(A, 1).scale(1.4)] + \
                             ([prog[i - 1].animate.set_fill(FG, 0.8).scale(1 / 1.4)] if i else [])
                     # pinned formula/concept line: stays across segments, swaps when the script changes it

@@ -270,6 +270,8 @@ FUNCS = {  # name: f, f', antiderivative, x_range, y_range
     "sqrt": (np.sqrt, lambda x: 0.5 / np.sqrt(x), lambda x: 2 / 3 * x ** 1.5, [0, 8, 2], [0, 3, 1]),
     "exp": (np.exp, np.exp, np.exp, [-2, 2, 1], [0, 8, 2]),
 }
+SOLIDS = {**FUNCS,  # revolve only: 1/x runs off the screen near 0, so it starts at 1
+          "1/x": (lambda x: 1 / x, lambda x: -1 / x ** 2, np.log, [1, 10, 3], [0, 1, 0.5])}
 TAYLOR0 = {  # k-th derivative at 0, for Taylor polynomials
     "sin": lambda k: [0, 1, 0, -1][k % 4], "exp": lambda k: 1,
     "x^2": lambda k: 2 if k == 2 else 0, "x^3-3x": lambda k: {1: -3, 3: 6}.get(k, 0),
@@ -351,6 +353,10 @@ SCENES = {
     "vector_field": lambda ax, p, rng: text(ax, {"lines": [FIELDS.get(p.get("field"), FIELDS["rotation"])[1]]}, rng),
 }
 
+# visuals that show numbers or words, not a thing: only a thumbnail picture when nothing else is there
+CHARTS = {"title", "text", "equation", "monty_hall", "birthday", "law_of_large_numbers", "clt_dice", "drop_chance", "bar",
+          "regression", "calculus", "series"}
+
 CATALOG = """
 REAL-LIFE SCENES (the thing itself, animated; results are simulated, so don't state exact simulated outcomes):
 glass_bridge {mode, steps: int, players: int, safe_steps: int} - a player on a bridge of glass pane pairs, one safe
@@ -412,7 +418,8 @@ calculus {f: "x^2"|"sin"|"x^3-3x"|"sqrt", mode, a, b} - animated graph of f. Con
   extra calculus f: "exp"
 series {series: "geometric"|"basel"|"alternating"|"harmonic"} - partial sums plotted as terms are added;
   converges to its limit (dashed) or, for harmonic, keeps growing
-revolve {f, a, b} - 3D: the graph of f on [a, b] spins around the x-axis into a solid, shows volume π∫f² dx
+revolve {f: a calculus f or "1/x", a, b} - 3D: the graph of f on [a, b] spins around the x-axis into a solid, shows volume π∫f² dx.
+  "1/x" from 1 to 10 is Gabriel's horn. No other f exists, so never use it for a shape these can't make
 multivariable {f: "paraboloid"|"saddle"|"wave"|"bump", mode, a, b} - 3D surface z = f(x, y) with a slowly
   turning camera. Consecutive multivariable segments with the same f keep the surface on screen.
   modes: surface | partial (slice at y = b, tangent slides along it, shows ∂f/∂x) |

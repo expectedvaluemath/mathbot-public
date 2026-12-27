@@ -92,7 +92,8 @@ Return ONLY JSON:
  "thumb_text": str (2-5 words for the thumbnail: the boldest claim or number, not the title repeated),
  "description": str (3-5 sentences + 3 hashtags),
  "tags": [str],
- "segments": [{"narration": str, "header": str (the question on the first segment, optional after), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)}}],   // 12-20 segments, ~4-7 min
+ "segments": [{"narration": str, "header": str (the question on the first segment, optional after), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)},
+               "thumb": true (on exactly ONE segment: the one whose visual shows the thing the title is about, for the thumbnail; never a chart)}],   // 12-20 segments, ~4-7 min
  "short": {"title": str (per the TITLES rule, worded differently from the long title),
            "hook": str (3-8 words, the question pinned on screen),
            "segments": [...]}   // standalone vertical cut, length per the SHORTS rule
@@ -114,7 +115,8 @@ Leave on purpose: real-life scenes used where a chart could also work; the short
 Change a title only if it is false or misleading, and keep the replacement just as short and clickable.
 Fix every problem, but do NOT rewrite the script: return only the changed values, each with its JSON path
 (keys and list indexes), e.g. ["segments", 3, "narration"] or ["short", "segments", 0, "visual", "params"].
-To add or remove segments, replace the whole list (["segments"]).
+To add or remove segments, replace the whole list (["segments"]). Exactly one long-video segment has "thumb": true, the one whose
+visual shows the thing the title is about (it becomes the thumbnail); fix that too if it marks a chart or a stand-in.
 Return ONLY JSON: {"issues": [str], "fixes": [{"path": [str|int], "value": <new value>}]}  // [] if nothing to fix"""
 
 
