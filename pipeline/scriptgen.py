@@ -6,6 +6,7 @@ import re
 import anthropic
 
 from .scenes import CATALOG
+from .thumb import OBJECTS
 
 SYSTEM = """You write scripts for a faceless YouTube channel that explains statistics and
 probability with animated simulations. Audience: curious students and gamers.
@@ -89,7 +90,11 @@ Rules:
 
 Return ONLY JSON:
 {"title": str (per the TITLES rule; no course names like "Calculus 2"),
- "thumb_text": str (2-5 words for the thumbnail: the boldest claim or number, not the title repeated),
+ "thumb_text": str (the thumbnail's words, at most 4 short ones, best 2 or 3: a question or claim that makes the viewer want the answer.
+   Never the title repeated, never the answer, and it must be true. The last line is highlighted, so end on the surprising word: "BEST TEAM LOST?", "ALL SIXES?"),
+ "thumb_object": str or null (the one big object on the thumbnail, only if it is what the video is about: """ + ", ".join(OBJECTS) + """ (box = gift or
+   loot box, coin = money or betting, person = polls and crowds, pill = medicine, pin = data points, horn = Gabriel's horn). Use null if none fits:
+   the segment marked "thumb" is shown instead),
  "description": str (3-5 sentences + 3 hashtags),
  "tags": [str],
  "segments": [{"narration": str, "header": str (the question on the first segment, optional after), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)},
@@ -117,6 +122,7 @@ Fix every problem, but do NOT rewrite the script: return only the changed values
 (keys and list indexes), e.g. ["segments", 3, "narration"] or ["short", "segments", 0, "visual", "params"].
 To add or remove segments, replace the whole list (["segments"]). Exactly one long-video segment has "thumb": true, the one whose
 visual shows the thing the title is about (it becomes the thumbnail); fix that too if it marks a chart or a stand-in.
+Fix thumb_text if it is false, gives away the answer or has over 4 words, and set thumb_object to null if it isn't what the video is about.
 Return ONLY JSON: {"issues": [str], "fixes": [{"path": [str|int], "value": <new value>}]}  // [] if nothing to fix"""
 
 
