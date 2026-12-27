@@ -55,6 +55,7 @@ A random one is picked for each video. Set `music_volume: 0` in `config.yaml` to
 ## Customize
 - `config.yaml`: channel name, how often to post, review window, voice
 - `topics.yaml`: reorder or add topics
+- Follow-ups (`follow_ups` in config.yaml): when one of our Shorts gets 3x our usual views (and at least 500), Claude adds 2-3 related but distinct topics to `topics.yaml`, in every other place
 - Early trends (`early_trends` in config.yaml): each run checks YouTube view speed, Google trending searches, new YouTube autocomplete terms and rising Reddit posts; a strong math topic jumps the queue. Reddit needs a free "script" app (reddit.com/prefs/apps) as secrets `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET`.
 - Better voice: `tts.provider: elevenlabs` + secret `ELEVENLABS_API_KEY`, and put the voice ID in `voice`
 - Real-life scenes live in `pipeline/life.py` (glass bridge, crowds, coins, dice, loot boxes) and `pipeline/props.py` (dial, pizza, calculator, hill, rubber sheet, pin board) and are drawn in 3D by `pipeline/stage/` (three.js in headless Chrome; run `npm ci --prefix pipeline/stage` once, and set `CHROME_PATH` if Chrome isn't installed the usual way). Without them the same scenes play flat; the shapes left on screen turn into the next scene or chart

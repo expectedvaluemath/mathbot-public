@@ -50,7 +50,7 @@ Rules:
 - SHORTS: the short's first visual is a real-life scene, or else a moving simulation or graph, never text or title. Its "hook" field
   (3-8 words, the question itself) stays pinned above the animation for the whole short, so it works with
   the sound off. For a puzzle, hold back the answer until about 70% of the way through, and just before the
-  reveal one line asks viewers to comment their guess. Length: the shorter the better, because the
+  reveal one line dares viewers to lock in a guess (comments are for the closing question). Length: the shorter the better, because the
   breakout math Shorts run 23-55 s: 4-7 segments (25-45 s spoken) for one visual fact, and at most 60 s spoken
   for a puzzle. Cut steps, not clarity: if a puzzle can't be set up and solved clearly in 60 s, make the short
   about its single most surprising step and leave the full working to the long video.
@@ -71,8 +71,15 @@ Rules:
   1,000 people and see."); (3) one small step per segment, each one saying why it's next ("To see why, start
   with the people who are actually sick."); (4) never introduce the twist until the simple version is clearly settled; (5) the
   reveal restates the question and the answer together. Every visual has a label saying what it shows.
-- The short should loop smoothly (Shorts replay automatically): its last line may lead back into the opening
-  question, and its last visual returns to the first one's kind and params. But its FIRST line is always a
+- END ON A REAL QUESTION, in the long video and the short (a different one in each). The last sentence is one short question
+  (about 12 words at most) people will want to answer in the comments: what they would do, choose or bet, what they
+  first guessed, or where they've seen this happen. Anyone can answer it without doing math, people would honestly
+  disagree or have their own story, and it only makes sense for THIS video: "Would you still pay for try 101?", not "What
+  do you think?". Settle the answer first; the question never reopens it, repeats the opening question, or teases
+  something unexplained. Vary the kind of question from video to video, and don't reuse a recent one listed with the topic. Don't add
+  "comment below", "like" or "subscribe", and never nudge anyone to really gamble.
+- The short should loop smoothly (Shorts replay automatically): its last visual returns to the first one's kind and
+  params, and the closing question is asked over it, so the replay picks up the same scene. If the question and the loop pull apart, keep the question clear. But its FIRST line is always a
   complete sentence that makes sense to someone who just arrived; never start mid-sentence. No outro, no
   "follow for more".
 - Vary structure from video to video (puzzle-first, myth-busting, game example, real-world story).
@@ -105,6 +112,9 @@ CHECK = """You are a strict math editor. Check this video script for:
 """ + CATALOG + """
 Also flag and fix anything a first-time viewer would find confusing: a step that isn't explained, the
 puzzle not stated in full at the start, or a line that starts mid-sentence.
+The last sentence of the long video and of the short must be a question about this video's own subject that viewers can answer from
+their own choice or experience, asked after the answer is settled. Fix it if it's missing, generic ("What do you think?"), or
+the opening question again.
 Look at the opening of the long video and of the short as someone who sees one frame without sound: the first visual and the
 question on screen (first "header", or "hook") must together say what the thing is and what is being asked. Fix them if not.
 If the subject of the video is a real thing but the visuals show something generic (boxes, bars, a crowd) in its place, replace them
@@ -179,10 +189,11 @@ structure and pacing. Express the style with our own visuals catalog and look; n
 wording. A trend never overrides the clarity or TITLES rules above."""
 
 
-def write_script(topic, past_titles, model, trends=""):
+def write_script(topic, past_titles, model, trends="", closers=()):
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     script = _ask(client, model, SYSTEM,
                   f"Topic: {topic}\nPrevious video titles (don't repeat their angle): {past_titles[-30:]}"
+                  + (f"\nRecent closing questions (ask a different kind): {list(closers)[-10:]}" if closers else "")
                   + (TRENDS.format(trends) if trends else ""))
     # The checker sends back only its fixes, not a full copy of the script: far fewer output tokens.
     checked = _ask(client, model, CHECK, json.dumps(script, separators=(",", ":")))
