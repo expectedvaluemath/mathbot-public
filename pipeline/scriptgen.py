@@ -137,9 +137,9 @@ def _json(text):
 
 def _ask(client, model, system, user, parse=_json):
     for retry in (True, False):
-        # Thinking counts toward max_tokens: at 16000 it could use it all and leave no script. It's only a cap
-        # (unused tokens are free), and one this high needs streaming.
-        with client.messages.stream(model=model, max_tokens=64000, system=system,
+        # Thinking counts toward max_tokens: at 16000 it could use it all and leave no script, and at 64000 no drawing
+        # code. It's only a cap (unused tokens are free), and one this high needs streaming.
+        with client.messages.stream(model=model, max_tokens=128000, system=system,
                                     messages=[{"role": "user", "content": user}]) as stream:
             msg = stream.get_final_message()
         text = "".join(b.text for b in msg.content if b.type == "text")

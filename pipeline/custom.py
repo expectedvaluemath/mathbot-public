@@ -58,6 +58,10 @@ Hard rules:
 - Look: dark background, rich materials, one warm orange accent (#f0a33a), green (#3fcf7f) for the answer, rounded edges, real
   proportions, enough detail to be unmistakable. Fill the frame. Do not explain with plain boxes, bars or text.
 
+How to work: your code is drawn at four moments of every act, and you get the problems found in those pictures and up to three rounds to
+fix them. So settle the layout and the idea of each act, then write the code; don't simulate every frame in your head or polish numbers
+that a test picture will show. Share one set of objects between the acts and aim for under 250 lines.
+
 How the channel's own scenes are written, for style (they use the kit's names directly, S is the scene, cam the camera, and take options):
 """
 

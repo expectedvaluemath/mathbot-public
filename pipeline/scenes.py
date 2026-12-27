@@ -383,7 +383,7 @@ pin_board {n: up to 80, slope, intercept, noise, xlabel, ylabel, samples: up to 
 custom {scene, act, show, title} - ANY OTHER THING, drawn in 3D for this video by an animator who reads your description. Use it
   whenever the topic is about a thing not listed above. scene: a short name; every segment with the same name shares one
   place and one set of objects, so use ONE scene (two at most) for the whole script, long video and short together. act: a short name for
-  what happens in this segment; reuse an act to show it again, at most 8 different acts. show: 1-3 sentences on what is seen from start to end
+  what happens in this segment; reuse an act to show it again, at most 5 different acts. show: 1-3 sentences on what is seen from start to end
   (the objects, what moves, exact counts and numbers to draw). title: the short text above it (optional).
   Next to "params" also give "fallback": {"kind", "params"}, another visual from this catalog, used only if the drawing fails
 CHARTS AND TEXT:
