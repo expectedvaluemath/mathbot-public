@@ -48,6 +48,13 @@ def _openai(text, path, voice, rate=None):
 PROVIDERS = {"edge": _edge, "elevenlabs": _elevenlabs, "openai": _openai}
 
 
+def _start_now(path):
+    """Cut the silence before the first word: a Short has about a second to win a viewer. Returns the new path and seconds cut."""
+    out = path + ".wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path, "-af", "silenceremove=start_periods=1:start_threshold=-40dB", out], check=True)
+    return out, max(0.0, duration(path) - duration(out))
+
+
 def speak_all(segments, outdir, provider="edge", voice="en-US-AndrewNeural", silent=False, rate="+12%", pad=None):
     """Returns (clip_paths, durations). silent=True makes timing-only placeholders (for offline tests).
     Edge also stores each word's start time in seg["_words"] for the captions."""
@@ -71,6 +78,10 @@ def speak_all(segments, outdir, provider="edge", voice="en-US-AndrewNeural", sil
                     raise
                 print(f"voice attempt {attempt + 1} failed ({e}); retrying")
                 time.sleep(min(3 * 2 ** attempt, 120))
+        if i == 0:
+            path, cut = _start_now(path)
+            if seg.get("_words"):
+                seg["_words"] = [max(0.0, w - cut) for w in seg["_words"]]
         clips.append(path)
         durs.append(duration(path) + pad)
     return clips, durs
