@@ -5,7 +5,9 @@ import re
 
 import anthropic
 
+from . import openings
 from .scenes import CATALOG
+from .thumb import OBJECTS
 
 SYSTEM = """You write scripts for a faceless YouTube channel that explains statistics and
 probability with animated simulations. Audience: curious students and gamers.
@@ -50,7 +52,7 @@ Rules:
 - SHORTS: the short's first visual is a real-life scene, or else a moving simulation or graph, never text or title. Its "hook" field
   (3-8 words, the question itself) stays pinned above the animation for the whole short, so it works with
   the sound off. For a puzzle, hold back the answer until about 70% of the way through, and just before the
-  reveal one line asks viewers to comment their guess. Length: the shorter the better, because the
+  reveal one line dares viewers to lock in a guess (comments are for the closing question). Length: the shorter the better, because the
   breakout math Shorts run 23-55 s: 4-7 segments (25-45 s spoken) for one visual fact, and at most 60 s spoken
   for a puzzle. Cut steps, not clarity: if a puzzle can't be set up and solved clearly in 60 s, make the short
   about its single most surprising step and leave the full working to the long video.
@@ -71,8 +73,15 @@ Rules:
   1,000 people and see."); (3) one small step per segment, each one saying why it's next ("To see why, start
   with the people who are actually sick."); (4) never introduce the twist until the simple version is clearly settled; (5) the
   reveal restates the question and the answer together. Every visual has a label saying what it shows.
-- The short should loop smoothly (Shorts replay automatically): its last line may lead back into the opening
-  question, and its last visual returns to the first one's kind and params. But its FIRST line is always a
+- END ON A REAL QUESTION, in the long video and the short (a different one in each). The last sentence is one short question
+  (about 12 words at most) people will want to answer in the comments: what they would do, choose or bet, what they
+  first guessed, or where they've seen this happen. Anyone can answer it without doing math, people would honestly
+  disagree or have their own story, and it only makes sense for THIS video: "Would you still pay for try 101?", not "What
+  do you think?". Settle the answer first; the question never reopens it, repeats the opening question, or teases
+  something unexplained. Vary the kind of question from video to video, and don't reuse a recent one listed with the topic. Don't add
+  "comment below", "like" or "subscribe", and never nudge anyone to really gamble.
+- The short should loop smoothly (Shorts replay automatically): its last visual returns to the first one's kind and
+  params, and the closing question is asked over it, so the replay picks up the same scene. If the question and the loop pull apart, keep the question clear. But its FIRST line is always a
   complete sentence that makes sense to someone who just arrived; never start mid-sentence. No outro, no
   "follow for more".
 - Vary structure from video to video (puzzle-first, myth-busting, game example, real-world story).
@@ -89,7 +98,11 @@ Rules:
 
 Return ONLY JSON:
 {"title": str (per the TITLES rule; no course names like "Calculus 2"),
- "thumb_text": str (2-5 words for the thumbnail: the boldest claim or number, not the title repeated),
+ "thumb_text": str (the thumbnail's words, at most 4 short ones, best 2 or 3: a question or claim that makes the viewer want the answer.
+   Never the title repeated, never the answer, and it must be true. The last line is highlighted, so end on the surprising word: "BEST TEAM LOST?", "ALL SIXES?"),
+ "thumb_object": str or null (the one big object on the thumbnail, only if it is what the video is about: """ + ", ".join(OBJECTS) + """ (box = gift or
+   loot box, coin = money or betting, person = polls and crowds, pill = medicine, pin = data points, horn = Gabriel's horn). Use null if none fits:
+   the segment marked "thumb" is shown instead),
  "description": str (3-5 sentences + 3 hashtags),
  "tags": [str],
  "segments": [{"narration": str, "header": str (the question on the first segment, optional after), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)},
@@ -105,8 +118,13 @@ CHECK = """You are a strict math editor. Check this video script for:
 """ + CATALOG + """
 Also flag and fix anything a first-time viewer would find confusing: a step that isn't explained, the
 puzzle not stated in full at the start, or a line that starts mid-sentence.
+The last sentence of the long video and of the short must be a question about this video's own subject that viewers can answer from
+their own choice or experience, asked after the answer is settled. Fix it if it's missing, generic ("What do you think?"), or
+the opening question again.
 Look at the opening of the long video and of the short as someone who sees one frame without sound: the first visual and the
 question on screen (first "header", or "hook") must together say what the thing is and what is being asked. Fix them if not.
+The short's opening was picked for its pull and may start on a surprising moment before the setup: fix it only if it is false, unclear, gives away the
+answer, repeats or contradicts the next line, or its visual can't show what it says, and keep its first line at most 8 words and just as gripping.
 If the subject of the video is a real thing but the visuals show something generic (boxes, bars, a crowd) in its place, replace them
 with its scene from the catalog, or with "custom".
 Leave on purpose: real-life scenes used where a chart could also work; the short's first visual is a moving scene
@@ -117,6 +135,7 @@ Fix every problem, but do NOT rewrite the script: return only the changed values
 (keys and list indexes), e.g. ["segments", 3, "narration"] or ["short", "segments", 0, "visual", "params"].
 To add or remove segments, replace the whole list (["segments"]). Exactly one long-video segment has "thumb": true, the one whose
 visual shows the thing the title is about (it becomes the thumbnail); fix that too if it marks a chart or a stand-in.
+Fix thumb_text if it is false, gives away the answer or has over 4 words, and set thumb_object to null if it isn't what the video is about.
 Return ONLY JSON: {"issues": [str], "fixes": [{"path": [str|int], "value": <new value>}]}  // [] if nothing to fix"""
 
 
@@ -182,14 +201,17 @@ wording. A trend never overrides the clarity or TITLES rules above."""
 NOTES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "style_notes.md")
 
 
-def write_script(topic, past_titles, model, trends=""):
+def write_script(topic, past_titles, model, trends="", closers=(), results="", recent=()):
+    """results, recent: how our earlier openings did and which kinds they were (see openings.py)."""
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     # what the weekly competitor review found working; follow it unless it breaks the clarity or TITLES rules
     notes = open(NOTES).read() if os.path.exists(NOTES) else ""
     script = _ask(client, model, SYSTEM,
                   f"Topic: {topic}\nPrevious video titles (don't repeat their angle): {past_titles[-30:]}"
+                  + (f"\nRecent closing questions (ask a different kind): {list(closers)[-10:]}" if closers else "")
                   + (TRENDS.format(trends) if trends else "")
                   + (f"\n\nApply these house style notes (newest first matters most):\n{notes}" if notes else ""))
+    openings.improve(client, script, model, results=results, recent=recent)
     # The checker sends back only its fixes, not a full copy of the script: far fewer output tokens.
     checked = _ask(client, model, CHECK, json.dumps(script, separators=(",", ":")))
     return _apply(script, checked.get("fixes", [])), checked.get("issues", [])

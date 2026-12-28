@@ -32,6 +32,14 @@ early_trends:
   subreddits: ["math", "theydidthemath", "puzzles"]
   min_reddit_per_hour: 20             # upvotes per hour on a rising post
 
+# When one of our Shorts takes off, Claude adds 2-3 related but different topics to topics.yaml, in every other place.
+# Each Short gets follow-ups once; reorder or delete them in topics.yaml like any other topic.
+follow_ups:
+  enabled: true
+  min_ratio: 3                        # "takes off" = this many times our usual (median) Short...
+  min_views: 500                      # ...and at least this many views
+  after: "best-of-7"                  # they start after the queued topic containing this text (at the front once it's made)
+
 instagram: false                      # post the vertical cut as a Reel 1h after YouTube goes public
 declare_synthetic: false              # set true if you ever add realistic AI footage
 hashtags: ["#statistics", "#probability", "#math", "#mathtok"]

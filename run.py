@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 import yaml
 
-from pipeline import render, tts
+from pipeline import render, thumb, tts
 from pipeline.scenes import SCENES
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -118,13 +118,16 @@ def make_videos(script, workdir, silent=False):
         print(f"rendered {mp4} ({sum(durs):.0f}s)")
     results["thumb"] = os.path.join(workdir, "thumb.png")
     try:
+        words, thing, picture = script.get("thumb_text") or script["title"], script.get("thumb_object"), None
         clip, seg = results.get("long_clean", results["long"]), render.thumb_segment(script["segments"])
-        if seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
+        if thing not in thumb.OBJECTS and seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
             from pipeline import manim_render
             clip = manim_render.render([seg], [8], os.path.join(workdir, "subject.mp4"), "long", 5, plain=True)
-        render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"], clip)
+        if thing not in thumb.OBJECTS:
+            picture = render.best_frame(clip, results["thumb"])
+        thumb.design(words, results["thumb"], thing, picture)
     except Exception as e:  # never lose a video over its thumbnail
-        print("thumbnail frame failed, text only:", e)
+        print("thumbnail design failed, text only:", e)
         render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"])
     return results
 
@@ -153,6 +156,9 @@ def produce(state, upload=True):
     print("trending in niche (topics, hooks, styles):\n" + (trend or "(none)"))
     past = [v["title"] for v in state["videos"]]
     topics = yaml.safe_load(open(TOPICS_PATH)) or []
+    if not saved and not os.environ.get("TOPIC") and CFG.get("follow_ups", {}).get("enabled"):
+        from pipeline import followups
+        followups.add(CFG["follow_ups"], state, topics, model)
     hot = None
     if not saved and not os.environ.get("TOPIC") and CFG.get("early_trends", {}).get("enabled"):
         from pipeline import early
@@ -165,7 +171,10 @@ def produce(state, upload=True):
     else:
         topic = os.environ.get("TOPIC") or hot or (topics.pop(0) if topics else scriptgen.next_topic(past, model, trend))
         print("topic:", topic, "(early trend)" if hot else "")
-        script, issues = scriptgen.write_script(topic, past, model, trend)
+        from pipeline import openings
+        script, issues = scriptgen.write_script(topic, past, model, trend, [v["closing"] for v in state["videos"] if v.get("closing")],
+                                                results=openings.results(state),
+                                                recent=[v["opening"]["kind"] for v in state["videos"] if v.get("opening")])
     print("fact-check fixed:", issues)
     missing = []
     if not saved:  # a saved script already carries its drawing code
@@ -180,6 +189,8 @@ def produce(state, upload=True):
     yaml.safe_dump(topics, open(TOPICS_PATH, "w"), allow_unicode=True)
 
     entry = {"slug": slug, "title": script["title"], "short_title": script["short"]["title"],
+             "opening": {"kind": script["short"].get("opening"), "line": script["short"]["segments"][0]["narration"]},
+             "closing": script["short"]["segments"][-1]["narration"],
              "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
     if upload:
         from pipeline import youtube
