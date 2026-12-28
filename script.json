@@ -1,0 +1,336 @@
+{
+  "title": "Could You Cross the Glass Bridge by Pure Luck?",
+  "thumb_text": "1 in 262,144",
+  "description": "In Squid Game, players cross 18 steps of glass and must guess the safe pane on every step. We walk the bridge, work out the odds of crossing by pure luck, and see what changes when 16 players go one after another. The answer depends less on luck than on your place in line. #SquidGame #probability #math",
+  "tags": [
+    "squid game",
+    "glass bridge",
+    "squid game glass bridge",
+    "probability",
+    "probability puzzle",
+    "math",
+    "statistics",
+    "coin flip",
+    "odds",
+    "math explained"
+  ],
+  "segments": [
+    {
+      "narration": "Eighteen steps of glass. At every step there are two panes. One holds, one breaks, and they look exactly the same. Could you cross by pure luck?",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "choose"
+        }
+      },
+      "header": "glass bridge"
+    },
+    {
+      "narration": "Let's send one player across, guessing every time. Right. Right again. A third time. Then one wrong pane, and it's over.",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "cross",
+          "safe_steps": 3
+        }
+      }
+    },
+    {
+      "narration": "So what are the real odds? Start with the first step. Two panes, one of them safe. That's a coin flip.",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "choose"
+        }
+      }
+    },
+    {
+      "narration": "Every step after that is another coin flip. Here are eighteen real ones. To cross the bridge, every single flip would have to come up heads.",
+      "visual": {
+        "kind": "coins",
+        "params": {
+          "flips": 18,
+          "p": 0.5
+        }
+      }
+    },
+    {
+      "narration": "Now put that back on the bridge, and watch the chance get cut in half with every jump. One in two. One in four. One in eight. After eighteen right guesses, you're at one in two hundred sixty-two thousand, one hundred forty-four.",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "cross"
+        }
+      },
+      "header": "$(1/2)^{18} = 1/262144$"
+    },
+    {
+      "narration": "Here's another way to see it. Two choices at every step add up to 262,144 different routes across. Only one of them is safe all the way.",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "paths"
+        }
+      }
+    },
+    {
+      "narration": "Say you could try again after every fall. You'd need about 182 thousand attempts just to have a fifty-fifty chance of making it across once.",
+      "visual": {
+        "kind": "drop_chance",
+        "params": {
+          "p": 3.814697265625e-06,
+          "label": "1 in 262,144 per attempt",
+          "xlabel": "attempts"
+        }
+      },
+      "header": "what if you could retry?"
+    },
+    {
+      "narration": "So on your own, you're finished. But in Squid Game, you're not on your own. Sixteen players cross one after another, and everyone behind can see which panes broke.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "title": "16 players, one bridge",
+          "groups": [
+            {
+              "label": "waiting in line",
+              "count": 16
+            }
+          ]
+        }
+      },
+      "header": "16 players"
+    },
+    {
+      "narration": "That changes everything. Watch. Each fall shows the next player which pane is safe, so every step can take one player at most. The bridge gets solved, one mistake at a time.",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "team",
+          "players": 16
+        }
+      }
+    },
+    {
+      "narration": "Eighteen steps, and each one has a fifty percent chance of costing a player. On average, that's nine falls, which leaves about seven people alive.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "title": "the average game",
+          "groups": [
+            {
+              "label": "make it",
+              "count": 7
+            },
+            {
+              "label": "fall",
+              "count": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "narration": "In the show, only three made it. Those players weren't just guessing. They panicked, pushed each other, and nearly ran out of time.",
+      "visual": {
+        "kind": "crowd",
+        "params": {
+          "icon": "person",
+          "title": "what happened in the show",
+          "groups": [
+            {
+              "label": "made it",
+              "count": 3
+            },
+            {
+              "label": "fell",
+              "count": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "narration": "So who are the lucky ones? It comes down to your place in line. Player one has almost no chance. Player nine is at forty-one percent. Player sixteen almost always lives.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "No. 1",
+            "No. 4",
+            "No. 9",
+            "No. 12",
+            "No. 16"
+          ],
+          "values": [
+            3.814697265625e-06,
+            0.0037689208984375,
+            0.40726470947265625,
+            0.8810577392578125,
+            0.9993438720703125
+          ],
+          "title": "chance to survive, by place in line",
+          "value_fmt": "{:.1%}"
+        }
+      },
+      "header": "your place in line"
+    },
+    {
+      "narration": "So, could you cross by pure luck? Alone, one time in 262,144. In a line of sixteen, luck barely matters. Just don't go first.",
+      "visual": {
+        "kind": "glass_bridge",
+        "params": {
+          "steps": 18,
+          "mode": "choose"
+        }
+      },
+      "header": "glass bridge"
+    }
+  ],
+  "short": {
+    "title": "16 Players, 18 Steps: Does Anyone Live?",
+    "hook": "Could you cross by pure luck?",
+    "segments": [
+      {
+        "narration": "Eighteen steps of glass. At every step, one pane holds and one breaks, and they look the same. Could you cross by pure luck?",
+        "visual": {
+          "kind": "glass_bridge",
+          "params": {
+            "steps": 18,
+            "mode": "choose"
+          }
+        }
+      },
+      {
+        "narration": "Let's send one player across, guessing every time. Right. Right again. A third time. And then, gone.",
+        "visual": {
+          "kind": "glass_bridge",
+          "params": {
+            "steps": 18,
+            "mode": "cross",
+            "safe_steps": 3
+          }
+        }
+      },
+      {
+        "narration": "Every step is a coin flip. Here are eighteen real ones. To cross alone, every single flip would have to come up heads.",
+        "visual": {
+          "kind": "coins",
+          "params": {
+            "flips": 18,
+            "p": 0.5
+          }
+        }
+      },
+      {
+        "narration": "So each right guess cuts your chance in half. One in two. One in four. One in eight. By the end, it's one in two hundred sixty-two thousand, one hundred forty-four.",
+        "visual": {
+          "kind": "glass_bridge",
+          "params": {
+            "steps": 18,
+            "mode": "cross"
+          }
+        }
+      },
+      {
+        "narration": "That's because there are 262,144 different routes across, and only one of them is safe.",
+        "visual": {
+          "kind": "glass_bridge",
+          "params": {
+            "steps": 18,
+            "mode": "paths"
+          }
+        }
+      },
+      {
+        "narration": "But in Squid Game, you're not alone. Sixteen players cross one after another, and everyone behind can see which panes broke.",
+        "visual": {
+          "kind": "crowd",
+          "params": {
+            "icon": "person",
+            "title": "16 players, one bridge",
+            "groups": [
+              {
+                "label": "waiting in line",
+                "count": 16
+              }
+            ]
+          }
+        }
+      },
+      {
+        "narration": "So here's the real question. If you could choose your place in line, would you go first, somewhere in the middle, or last? Comment your pick before you see the odds.",
+        "visual": {
+          "kind": "crowd",
+          "params": {
+            "icon": "person",
+            "title": "pick your place in line",
+            "groups": [
+              {
+                "label": "first",
+                "count": 1
+              },
+              {
+                "label": "middle",
+                "count": 14
+              },
+              {
+                "label": "last",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "narration": "Now watch what happens. Each fall shows the next player which pane is safe, so every step can take one player at most. The bridge gets solved, one mistake at a time.",
+        "visual": {
+          "kind": "glass_bridge",
+          "params": {
+            "steps": 18,
+            "mode": "team",
+            "players": 16
+          }
+        }
+      },
+      {
+        "narration": "Go first, and your chance is basically zero. Go ninth, and it's forty-one percent. Go last, and you almost always live.",
+        "visual": {
+          "kind": "bar",
+          "params": {
+            "labels": [
+              "No. 1",
+              "No. 9",
+              "No. 16"
+            ],
+            "values": [
+              3.814697265625e-06,
+              0.40726470947265625,
+              0.9993438720703125
+            ],
+            "title": "chance to survive, by place in line",
+            "value_fmt": "{:.1%}"
+          }
+        }
+      },
+      {
+        "narration": "So luck won't get you across eighteen steps of glass. Your place in line will.",
+        "visual": {
+          "kind": "glass_bridge",
+          "params": {
+            "steps": 18,
+            "mode": "choose"
+          }
+        }
+      }
+    ]
+  }
+}
