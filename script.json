@@ -1,0 +1,276 @@
+{
+  "title": "Roll 10 Dice. Could You Ever Hit 60?",
+  "thumb_text": "35 vs 60",
+  "description": "Ten fair dice, added up. A total of 35 shows up all the time, but a total of 60 is almost impossible to see. We roll real dice, count the ways to make each total, then stack up 10,000 rolls to watch a bell curve appear. The reason has nothing to do with the dice and everything to do with counting. #probability #dice #statistics",
+  "tags": [
+    "dice probability",
+    "sum of dice",
+    "bell curve",
+    "central limit theorem",
+    "probability puzzle",
+    "10 dice",
+    "statistics explained",
+    "normal distribution",
+    "simulation",
+    "math paradox"
+  ],
+  "segments": [
+    {
+      "narration": "Ten dice tumble, and we add them up. Which total is more likely: 35, or 60?",
+      "header": "Roll 10 dice. Total 35 or 60?",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 1
+        }
+      },
+      "thumb": true
+    },
+    {
+      "narration": "Every die is fair, so every total should be about as likely, right? Let's roll them a few more times and see.",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 3
+        }
+      }
+    },
+    {
+      "narration": "Watch the totals. Expect them to bunch up in the middle, with totals near 60 almost never showing up. By the end, you'll see exactly why.",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 8
+        }
+      }
+    },
+    {
+      "narration": "To see why, start much smaller. Two dice, so totals run from 2 to 12. Is a 12 as likely as a 7?",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 2,
+          "rolls": 6
+        }
+      }
+    },
+    {
+      "narration": "Count the ways. A 12 needs two sixes, so there is one way. A 7 can be 1 and 6, 2 and 5, or 3 and 4, and each pair can swap dice: six ways.",
+      "header": "ways to make a total",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "title": "Ways to make each total, 2 dice",
+          "value_fmt": "{:.0f}"
+        }
+      }
+    },
+    {
+      "narration": "So the dice are fair, but the totals are not. Now back to ten dice. A total of 60 needs every single die to show a six.",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 2
+        }
+      }
+    },
+    {
+      "narration": "Ten dice can land in 6 to the power 10 ways, about 60 million. A total's chance is just its number of ways, divided by all of those.",
+      "header": "$P(\\mathrm{total}) = \\frac{\\mathrm{ways}}{6^{10}}$",
+      "visual": {
+        "kind": "equation",
+        "params": {
+          "latex": "$P(\\mathrm{total}) = \\frac{\\mathrm{ways\\ to\\ make\\ it}}{6^{10}}$",
+          "note": "6^10 = 60,466,176 equally likely outcomes"
+        }
+      }
+    },
+    {
+      "narration": "Sixty has exactly one way. A 59 is nine sixes and one five, and that five can sit on any of the ten dice: ten ways. But a 35 can be made in over four million ways.",
+      "visual": {
+        "kind": "bar",
+        "params": {
+          "labels": [
+            "Total 60",
+            "Total 59",
+            "Total 35"
+          ],
+          "values": [
+            1,
+            10,
+            4395456
+          ],
+          "title": "Ways to make each total, 10 dice",
+          "value_fmt": "{:,.0f}"
+        }
+      }
+    },
+    {
+      "narration": "Why so many ways in the middle? Highs and lows cancel out. A 6 on one die can be balanced by a 1 on another, and the total stays near 35. At 60, nothing is left to cancel.",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 6
+        }
+      }
+    },
+    {
+      "narration": "Now let's stack up the totals from thousands of rolls. One die first: every number is equally likely, so the pile is flat.",
+      "header": "the bell curve",
+      "visual": {
+        "kind": "clt_dice",
+        "params": {
+          "dice": 1,
+          "rolls": 3000
+        }
+      }
+    },
+    {
+      "narration": "Two dice, and the flat pile turns into a triangle, peaking at 7, the total with the most ways.",
+      "visual": {
+        "kind": "clt_dice",
+        "params": {
+          "dice": 2,
+          "rolls": 3000
+        }
+      }
+    },
+    {
+      "narration": "Ten dice, 10,000 rolls. The triangle rounds into a bell centred on 35, and 60 sits far out in the thin tail where almost nothing lands.",
+      "visual": {
+        "kind": "clt_dice",
+        "params": {
+          "dice": 10,
+          "rolls": 10000
+        }
+      }
+    },
+    {
+      "narration": "Use 20 dice and the bell gets even narrower compared with the full range of totals. Add up lots of small random pieces and you get this same shape.",
+      "visual": {
+        "kind": "clt_dice",
+        "params": {
+          "dice": 20,
+          "rolls": 10000
+        }
+      }
+    },
+    {
+      "narration": "So 35 isn't favoured by the dice. It's favoured by counting, because far more combinations lead to the middle than to the edge.",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 3
+        }
+      }
+    },
+    {
+      "narration": "Now roll ten dice again. Which total would you bet on, 35 or 60?",
+      "visual": {
+        "kind": "dice",
+        "params": {
+          "dice": 10,
+          "rolls": 1
+        }
+      }
+    }
+  ],
+  "short": {
+    "title": "Why 10 Dice Almost Never Make 60",
+    "hook": "10 dice. 35 or 60?",
+    "segments": [
+      {
+        "narration": "Ten dice tumble, and we add them up. Which total is more likely, 35 or 60?",
+        "visual": {
+          "kind": "dice",
+          "params": {
+            "dice": 10,
+            "rolls": 1
+          }
+        }
+      },
+      {
+        "narration": "Every die is fair. So are all the totals equally likely?",
+        "visual": {
+          "kind": "dice",
+          "params": {
+            "dice": 10,
+            "rolls": 3
+          }
+        }
+      },
+      {
+        "narration": "A total of 60 needs all ten dice to show a six. That's one way out of about 60 million. Comment your guess: is 35 any different?",
+        "visual": {
+          "kind": "dice",
+          "params": {
+            "dice": 10,
+            "rolls": 2
+          }
+        }
+      },
+      {
+        "narration": "We ran it 10,000 times. The totals pile up in the middle, with the tallest piles right around 35.",
+        "visual": {
+          "kind": "clt_dice",
+          "params": {
+            "dice": 10,
+            "rolls": 10000
+          }
+        }
+      },
+      {
+        "narration": "Because 35 can be made in over four million ways, and 60 in just one.",
+        "visual": {
+          "kind": "dice",
+          "params": {
+            "dice": 10,
+            "rolls": 3
+          }
+        }
+      },
+      {
+        "narration": "So when ten dice tumble again, which total do you bet on?",
+        "visual": {
+          "kind": "dice",
+          "params": {
+            "dice": 10,
+            "rolls": 1
+          }
+        }
+      }
+    ]
+  }
+}
