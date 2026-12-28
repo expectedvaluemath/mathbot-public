@@ -5,6 +5,7 @@ import re
 
 import anthropic
 
+from . import openings
 from .scenes import CATALOG
 from .thumb import OBJECTS
 
@@ -122,6 +123,8 @@ their own choice or experience, asked after the answer is settled. Fix it if it'
 the opening question again.
 Look at the opening of the long video and of the short as someone who sees one frame without sound: the first visual and the
 question on screen (first "header", or "hook") must together say what the thing is and what is being asked. Fix them if not.
+The short's opening was picked for its pull and may start on a surprising moment before the setup: fix it only if it is false, unclear, gives away the
+answer, repeats or contradicts the next line, or its visual can't show what it says, and keep its first line at most 8 words and just as gripping.
 If the subject of the video is a real thing but the visuals show something generic (boxes, bars, a crowd) in its place, replace them
 with its scene from the catalog, or with "custom".
 Leave on purpose: real-life scenes used where a chart could also work; the short's first visual is a moving scene
@@ -195,12 +198,14 @@ structure and pacing. Express the style with our own visuals catalog and look; n
 wording. A trend never overrides the clarity or TITLES rules above."""
 
 
-def write_script(topic, past_titles, model, trends="", closers=()):
+def write_script(topic, past_titles, model, trends="", closers=(), results="", recent=()):
+    """results, recent: how our earlier openings did and which kinds they were (see openings.py)."""
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     script = _ask(client, model, SYSTEM,
                   f"Topic: {topic}\nPrevious video titles (don't repeat their angle): {past_titles[-30:]}"
                   + (f"\nRecent closing questions (ask a different kind): {list(closers)[-10:]}" if closers else "")
                   + (TRENDS.format(trends) if trends else ""))
+    openings.improve(client, script, model, results=results, recent=recent)
     # The checker sends back only its fixes, not a full copy of the script: far fewer output tokens.
     checked = _ask(client, model, CHECK, json.dumps(script, separators=(",", ":")))
     return _apply(script, checked.get("fixes", [])), checked.get("issues", [])

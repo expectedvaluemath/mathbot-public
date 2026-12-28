@@ -171,8 +171,10 @@ def produce(state, upload=True):
     else:
         topic = os.environ.get("TOPIC") or hot or (topics.pop(0) if topics else scriptgen.next_topic(past, model, trend))
         print("topic:", topic, "(early trend)" if hot else "")
-        script, issues = scriptgen.write_script(topic, past, model, trend,
-                                                [v["closing"] for v in state["videos"] if v.get("closing")])
+        from pipeline import openings
+        script, issues = scriptgen.write_script(topic, past, model, trend, [v["closing"] for v in state["videos"] if v.get("closing")],
+                                                results=openings.results(state),
+                                                recent=[v["opening"]["kind"] for v in state["videos"] if v.get("opening")])
     print("fact-check fixed:", issues)
     missing = []
     if not saved:  # a saved script already carries its drawing code
@@ -187,6 +189,7 @@ def produce(state, upload=True):
     yaml.safe_dump(topics, open(TOPICS_PATH, "w"), allow_unicode=True)
 
     entry = {"slug": slug, "title": script["title"], "short_title": script["short"]["title"],
+             "opening": {"kind": script["short"].get("opening"), "line": script["short"]["segments"][0]["narration"]},
              "closing": script["short"]["segments"][-1]["narration"],
              "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
     if upload:
