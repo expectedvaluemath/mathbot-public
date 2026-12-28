@@ -49,7 +49,12 @@
       ],
       "yt_long_id": "IerYYt2zzLg",
       "yt_short_id": "v8m3xJc8__c",
-      "publish_at": "2026-12-20T17:00:26+00:00"
+      "publish_at": "2026-12-20T17:00:26+00:00",
+      "follow_ups": [
+        "You view 100 apartments one at a time and must accept or reject each on the spot, with no going back. What's the best strategy? Reject the first 37, then take the first one better than all you've seen: this finds the single best about 37% of the time (1/e). Show the apartments as a row of doors opening one by one (custom, scene 'apartment doors', fallback crowd with the box icon), then a bar of how the win chance changes with how many you skip.",
+        "A coin flip multiplies your $100 by 1.5 on heads and by 0.6 on tails. Average gain per flip: +5%. So why does almost everyone end up poorer? Show the real coin tosses with the money stack growing and shrinking (coins, 30 flips, p 0.5). Heads then tails leaves $90, and after 100 flips only about 14% of players are ahead (you need at least 56 heads), while the typical player with 50 heads has about 50 cents. Close with a bar of the chance of being ahead after 10, 100 and 1,000 flips (checked values needed before the script).",
+        "Why do your friends always seem to have more friends than you? In a group of 5 where one hub knows the other 4, the average person has 1.6 friends, but the average friend of a person has 3.4. Draw the 5 people and their friendship lines (custom, scene 'friend circle', fallback crowd with the person icon), then show the two averages side by side (bar). Close on the reason: popular people appear in many people's friend lists, so you are more likely to be counted alongside them."
+      ]
     },
     {
       "slug": "positive-on-a-90-accurate-test-11-in-12-are-healthy",
@@ -140,6 +145,31 @@
       "yt_long_id": "kfSZWZNYzlA",
       "yt_short_id": "1_evMQUuazg",
       "publish_at": "2026-12-29T19:00:00+00:00"
+    },
+    {
+      "slug": "you-can-never-reach-a-wall-right",
+      "title": "You Can Never Reach a Wall. Right?",
+      "short_title": "Halfway, Forever. Does He Arrive?",
+      "opening": {
+        "kind": "dare",
+        "line": "Pick one: he touches the wall, or never."
+      },
+      "closing": "What was your first guess: arrive or never?",
+      "topic": "You Walk Half the Distance to a Wall, Then Half of What's Left, Forever. Do You Ever Arrive? (Zeno's Paradox) Show it with pizza slices of 1, 1/2, 1/4, 1/8... dropping onto plates. The running total creeps toward 1 plate but the last plate is never filled. Then use the geometric series chart to show infinitely many steps can still add up to exactly 1.",
+      "early_trend": true,
+      "produced": "2026-12-28T12:34:23.548523+00:00",
+      "fact_check_issues": [
+        "The 'halving' act description says 'each one closer to the previous than the last', which is garbled and gives the animator no clear instruction. It appears in long segments 0 and 1 and short segments 0 and 6. It should say each step is half the length of the one before.",
+        "Short segment 5 says each step takes half the time of the last, but never says he walks at a steady pace. Without that, the time claim is unjustified. The long video states the condition, so the short should too.",
+        "The math checks out: 1/512 gap after nine steps, about 2 mm after ten steps of a 2 m walk, under a hair's width after twenty, S = 1/2 + S/2 gives S = 1, and 31 harmonic terms pass 4. No numeric fixes are needed."
+      ],
+      "scenes_not_drawn": [
+        "wall walk: halving",
+        "wall walk: closing_in"
+      ],
+      "yt_long_id": "rQ3E-o2npxE",
+      "yt_short_id": "zH6WHDGuzCE",
+      "publish_at": "2026-12-30T19:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
