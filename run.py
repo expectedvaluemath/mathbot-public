@@ -91,7 +91,7 @@ def make_videos(script, workdir, silent=False):
         d = os.path.join(workdir, fmt)
         os.makedirs(d, exist_ok=True)
         short = fmt == "vertical"  # Shorts talk faster with tighter gaps, like the top math Shorts (~3.3 words/s)
-        rate = CFG["tts"].get("rate_short" if short else "rate", "+22%" if short else "+12%")
+        rate = CFG["tts"].get("rate_short" if short else "rate", 1.29 if short else 1.18)
         pad = CFG["tts"].get("pad_short", 0.15) if short else render.PAD
         try:
             clips, durs = tts.speak_all(segs, d, CFG["tts"]["provider"], CFG["tts"]["voice"], silent, rate, pad)

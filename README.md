@@ -5,7 +5,7 @@ Runs every day on GitHub Actions (free). Every `produce_every_days` days it:
 1. Takes the next topic from `topics.yaml` (Claude invents new topics once the queue is empty)
 2. Has Claude write a long script plus a separate <55 s vertical script, then runs a **second Claude pass that fact-checks the math**
 3. Renders animations from **real simulations** (Monty Hall, birthday paradox, dice CLT, drop chances, regression…), so the numbers on screen are computed, not invented
-4. Adds an AI voiceover (free Microsoft Edge voices by default) and burned-in captions
+4. Adds an AI voiceover (free Kokoro voice by default) and burned-in captions
 5. Uploads the long video and the Short to YouTube as **private, scheduled to go public in 48 h**
 6. Posts the vertical cut as an Instagram Reel 1 h after YouTube goes public
 
@@ -67,6 +67,7 @@ A random one is picked for each video. Set `music_volume: 0` in `config.yaml` to
 ## Test locally
 ```
 pip install -r requirements.txt   # plus ffmpeg on your PATH
+mkdir -p models && cd models && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/$f; done; cd ..   # the voice
 python run.py --demo              # renders out/demo/long.mp4 and vertical.mp4
 python run.py --force --no-upload # full AI pipeline, no uploading
 ```

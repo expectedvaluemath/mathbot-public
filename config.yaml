@@ -7,10 +7,10 @@ fps: 30
 music_volume: 0.22                    # background music level (0 = off); add your own tracks to music/
 
 tts:
-  provider: edge                      # edge (free) | elevenlabs | openai
-  voice: en-US-AndrewNeural           # edge voice / ElevenLabs voice ID / OpenAI voice name
-  rate: "+12%"                        # edge speed for long videos
-  rate_short: "+22%"                  # edge speed for Shorts (top math Shorts talk ~3.3 words/s)
+  provider: kokoro                    # kokoro (free, licensed for commercial use) | elevenlabs | openai | edge (Microsoft's terms forbid using it this way)
+  voice: af_heart                     # Kokoro voice (am_fenrir = male) / ElevenLabs voice ID / OpenAI voice name
+  rate: 1.18                          # Kokoro speed for long videos (edge wants "+12%")
+  rate_short: 1.29                    # Kokoro speed for Shorts (top math Shorts talk ~3.3 words/s)
   pad_short: 0.15                     # seconds of pause after each Short line (long videos: 0.35)
   allow_silent_fallback: false
 
