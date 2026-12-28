@@ -62,7 +62,8 @@ def still_watching(video_id, secs, start, end, at=3):
             ids="channel==MINE", startDate=start, endDate=end, dimensions="elapsedVideoTimeRatio", metrics="audienceWatchRatio",
             filters=f"video=={video_id}").execute().get("rows") or []
         return float(min(rows, key=lambda r: abs(r[0] * secs - at))[1]) if rows and secs else None
-    except Exception:
+    except Exception as e:  # say why, but no ids or numbers: the logs are public
+        print("viewer retention not readable:", str(getattr(e, "reason", "") or type(e).__name__)[:40])
         return None
 
 
