@@ -172,14 +172,18 @@ def produce(state, upload=True):
         topic = os.environ.get("TOPIC") or hot or (topics.pop(0) if topics else scriptgen.next_topic(past, model, trend))
         print("topic:", topic, "(early trend)" if hot else "")
         from pipeline import openings
+        results, recent = openings.results(state), [v["opening"]["kind"] for v in state["videos"] if v.get("opening")]
         script, issues = scriptgen.write_script(topic, past, model, trend, [v["closing"] for v in state["videos"] if v.get("closing")],
-                                                results=openings.results(state),
-                                                recent=[v["opening"]["kind"] for v in state["videos"] if v.get("opening")])
+                                                results=results,
+                                                recent=recent)
     print("fact-check fixed:", issues)
     missing = []
     if not saved:  # a saved script already carries its drawing code
         from pipeline import custom
         missing = custom.build(script, topic, model)
+        refits = scriptgen.refit(script, model, results, recent)
+        print("fitted to its visuals:", refits)
+        issues += refits
     slug = slugify(script["title"])
     work = os.path.join(OUT, slug)
     os.makedirs(work, exist_ok=True)
