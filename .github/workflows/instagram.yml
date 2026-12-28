@@ -1,0 +1,36 @@
+name: instagram
+on:
+  schedule:
+    - cron: "17 20 * * *"      # daily 20:17 UTC: at least an hour after the 2 PM ET (weekend 11 AM ET) YouTube slot, all year
+  workflow_dispatch:
+
+permissions:
+  contents: write              # to read the draft releases holding the videos, and save state.json
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pyyaml google-api-python-client google-auth
+      - name: Post due Reels
+        env:
+          PYTHONUNBUFFERED: "1"
+          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python -m pipeline.instagram
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "mathbot"
+          git config user.email "mathbot@users.noreply.github.com"
+          git add state.json
+          git commit -m "mathbot: update state" || exit 0
+          git pull --rebase
+          git push

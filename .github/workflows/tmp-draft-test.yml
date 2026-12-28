@@ -1,0 +1,17 @@
+name: tmp-draft-test
+on: { push: { branches: [claude/project-thread-b23jpo] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install -q requests
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ffmpeg -v error -f lavfi -i testsrc=d=3:s=1080x1920 -f lavfi -i sine=d=3 -shortest a.mp4
+          python -c "
+          from pipeline import instagram as i
+          i.keep('a.mp4','draft_-test'); t=i._tag('draft_-test')
+          i._gh('download',t,'--dir','/tmp/d'); i._gh('delete',t,'--yes')"
+          ls -l /tmp/d/reel.mp4; git ls-remote --tags origin; gh release list

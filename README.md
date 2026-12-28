@@ -7,7 +7,7 @@ Runs every day on GitHub Actions (free). Every `produce_every_days` days it:
 3. Renders animations from **real simulations** (Monty Hall, birthday paradox, dice CLT, drop chances, regression…), so the numbers on screen are computed, not invented
 4. Adds an AI voiceover (free Microsoft Edge voices by default) and burned-in captions
 5. Uploads the long video and the Short to YouTube as **private, scheduled to go public in 48 h**
-6. Posts the vertical cut as an Instagram Reel 1 h after YouTube goes public
+6. Posts the vertical cut as an Instagram Reel the same afternoon the Short goes public (`.github/workflows/instagram.yml`)
 
 **Your only job, and it's optional:** glance at the video in the YouTube Studio app during the 48 h window. If it's wrong, delete it or keep it private. The Instagram post is skipped automatically if the YouTube Short isn't public.
 
@@ -34,12 +34,14 @@ Cost: roughly $0.10–0.30 per video.
 > Note: until Google audits your API project, videos uploaded by unverified projects may be locked to private. If that happens, apply for the audit (free) in the API console. Until then the pipeline still saves you all the work, and you just flip each video to public in YouTube Studio.
 
 ### 4. Instagram
-1. Switch the IG account to **Professional (Creator or Business)** and link it to a Facebook Page.
-2. developers.facebook.com → create an app → add **Instagram Graph API** → get a long-lived token with `instagram_basic`, `instagram_content_publish` and `pages_show_list`.
-3. Add secrets `IG_USER_ID` and `IG_ACCESS_TOKEN`.
-4. Long-lived tokens last 60 days, so set a reminder to refresh it.
+1. In the Instagram app, switch the account to **Professional** (Creator or Business). No Facebook Page is needed.
+2. developers.facebook.com/apps/creation → use case **Manage messaging & content on Instagram** → create or pick a business portfolio (it has to own the app). The app can stay in Development mode: no App Review for your own account.
+3. Use cases → Manage messaging & content on Instagram → Customize → **API setup with Unified login** → **Create new configuration**. Keep `instagram_basic` and `instagram_content_publish`, choose a token that never expires if offered, then **Use this configuration**. Any HTTPS page of yours works as the Redirect URL.
+4. **Add account** → invite the account as Instagram Tester → accept on instagram.com (Settings → Website permissions → Apps and websites → Tester Invites) → **Generate token**.
+5. Add it as the secret `IG_ACCESS_TOKEN`. Posting starts by itself. If the token ever expires, the `instagram` run fails, GitHub emails you, and Reels wait until you replace it.
 
-Don't want Instagram yet? Set `instagram: false` in `config.yaml`.
+Until its Reel is posted, each Short waits in a draft release, which only people with push access can see. Reels carry Instagram's AI label because the narration is an AI voice.
+Don't want Instagram? Set `instagram: false` in `config.yaml`.
 
 ### 5. Go
 Actions → mathbot → Run workflow → tick **force**. About 15–30 minutes later you'll have a scheduled video in YouTube Studio.

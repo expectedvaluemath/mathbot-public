@@ -1,7 +1,7 @@
 """MathBot: fully automated stats/math channel.
 
   python run.py --demo          render the sample video locally (no API keys needed)
-  python run.py                 daily job: publish due Reels, produce a new video if it's time
+  python run.py                 daily job: produce a new video if it's time
   python run.py --force         produce a new video now
   python run.py --no-upload     produce but don't upload (inspect files in out/)
 """
@@ -9,7 +9,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 from datetime import datetime, timedelta, timezone
 
 import yaml
@@ -22,7 +21,6 @@ CFG = yaml.safe_load(open(os.path.join(ROOT, "config.yaml")))
 STATE_PATH = os.path.join(ROOT, "state.json")
 TOPICS_PATH = os.path.join(ROOT, "topics.yaml")
 OUT = os.path.join(ROOT, "out")
-OUTBOX = os.path.join(ROOT, "outbox")
 
 
 def now():
@@ -132,22 +130,6 @@ def make_videos(script, workdir, silent=False):
     return results
 
 
-def publish_due(state):
-    from pipeline import instagram, youtube
-    for v in state["videos"]:
-        if v.get("ig_status") != "pending" or datetime.fromisoformat(v["ig_due"]) > now():
-            continue
-        if not youtube.is_public(v["yt_short_id"]):
-            v["ig_status"] = "skipped (YouTube video not public — you vetoed it)"
-        else:
-            caption = f"{v['short_title']}\n\nFull video on YouTube: {CFG.get('channel_name','')}\n" \
-                      + " ".join(CFG.get("hashtags", []))
-            v["ig_media_id"] = instagram.publish_reel(v["ig_file"], caption)
-            v["ig_status"] = "published"
-            os.remove(v["ig_file"])
-        print(v["slug"], "->", v["ig_status"])
-
-
 def produce(state, upload=True):
     from pipeline import scriptgen, trends
     model = CFG["model"]
@@ -203,11 +185,15 @@ def produce(state, upload=True):
         entry["yt_short_id"] = youtube.upload(files["vertical"], script["short"]["title"],
                                               desc, script.get("tags", []), pub.isoformat(), syn)
         entry["publish_at"] = pub.isoformat()
-        if CFG.get("instagram", True):
-            os.makedirs(OUTBOX, exist_ok=True)
-            entry["ig_file"] = shutil.copy(files["vertical"], os.path.join(OUTBOX, f"{slug}.mp4"))
+        if CFG.get("instagram"):
+            from pipeline import instagram
             entry["ig_due"] = (pub + timedelta(hours=1)).isoformat()
-            entry["ig_status"] = "pending"
+            try:
+                instagram.keep(files["vertical"], entry["yt_short_id"])
+                entry["ig_status"] = "pending"
+            except Exception as e:  # it's already on YouTube, so never lose its state over the Reel
+                print("Reel not saved:", e)
+                entry["ig_status"] = "skipped (video could not be saved)"
         print(f"YouTube: https://youtu.be/{entry['yt_long_id']} goes public {pub} UTC")
     old = [v for v in state["videos"] if v["slug"] == slug]
     if saved and old:  # a remake replaces the old entry and keeps its date, so today's daily video still runs
@@ -240,9 +226,6 @@ def main():
         return
 
     state = load_state()
-    if not a.no_upload:
-        publish_due(state)
-        save_state(state)
     last = max((datetime.fromisoformat(v["produced"]) for v in state["videos"]), default=None)
     if a.force or last is None or now() - last >= timedelta(days=CFG["produce_every_days"], hours=-6):
         produce(state, upload=not a.no_upload)
