@@ -930,7 +930,10 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                 # big and bold: the top Shorts' question reads at a glance in the feed (weekly review, Dec 27)
                 h = VGroup(*[T(l, 56, A, "BOLD") for l in textwrap.wrap(header, 24 if len(header) <= 24 else max(16, len(header) // 2 + 3))])
                 h.arrange(DOWN, buff=0.15)  # one line if it fits, else two even ones, never a single word left over
-                self.add_fixed_in_frame_mobjects(h.scale_to_fit_width(min(h.width, 8.4)).next_to(UP * 5.75, UP, buff=0))
+                h.scale_to_fit_width(min(h.width, 8.4))
+                if h.height > 1.55:  # two lines must clear the scene labels that start just below y = 5.9
+                    h.scale_to_fit_height(1.55)
+                self.add_fixed_in_frame_mobjects(h.move_to(UP * (7.5 - h.height / 2)))
             prog = VGroup()
             if not vertical and not plain:  # chapter strip: one dot per segment (Shorts skip it so the loop seam stays invisible)
                 prog = VGroup(*[Dot(radius=0.07, color=MUTED, fill_opacity=0.35) for _ in segments]) \
