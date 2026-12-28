@@ -1,4 +1,6 @@
 anthropic
+kokoro-onnx>=0.7
+soundfile
 edge-tts
 google-api-python-client
 google-auth
