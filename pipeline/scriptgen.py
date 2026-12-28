@@ -217,6 +217,41 @@ def write_script(topic, past_titles, model, trends="", closers=(), results="", r
     return _apply(script, checked.get("fixes", [])), checked.get("issues", [])
 
 
+def _lean(obj):
+    """JSON for a prompt, without the drawing code of custom scenes."""
+    def strip(x):
+        if isinstance(x, dict):
+            return {k: strip(v) for k, v in x.items() if k != "code"}
+        return [strip(v) for v in x] if isinstance(x, list) else x
+    return json.dumps(strip(obj), separators=(",", ":"))
+
+
+def refit(script, model, results="", recent=()):
+    """Some custom scenes couldn't be drawn, so other visuals take their place: make the words fit what is really shown, and
+    pick a new opening if the Short's lost its picture. Never breaks a run."""
+    lost = []
+    for part in (script, script["short"]):
+        for i, seg in enumerate(part["segments"]):
+            v = seg.get("visual") or {}
+            if v.get("kind") == "custom" and not (v.get("params") or {}).get("code"):
+                seg["visual"] = v.get("fallback") or {"kind": "text", "params": {"lines": []}}
+                lost.append((part is not script, i))
+    if not lost:
+        return []
+    try:
+        client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+        if any(short and i < 2 for short, i in lost):
+            openings.improve(client, script, model, results=results, recent=recent, custom=False)
+        checked = _ask(client, model, CHECK, _lean(script) + "\n\nSome scenes could not be drawn, so other visuals replaced them. The visuals above are "
+                       "what viewers will see. Don't add \"custom\" visuals and leave the existing ones as they are; everywhere else, change any "
+                       "narration, title, hook or header that talks about something not on screen (\"he\", \"this wall\"), or pick a better fitting visual.")
+        _apply(script, checked.get("fixes", []))
+        return checked.get("issues", [])
+    except Exception as e:
+        print("could not refit the script to its visuals:", e)
+        return []
+
+
 def next_topic(past_titles, model, trends=""):
     """Used when the topic queue is empty."""
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
@@ -246,7 +281,14 @@ if __name__ == "__main__":
         raise AssertionError(bad)
 
     from types import SimpleNamespace as NS
-    from unittest.mock import MagicMock
+    from unittest.mock import MagicMock, patch
+    cus = lambda act, **p: {"narration": act, "visual": {"kind": "custom", "params": {"act": act, **p}, "fallback": {"kind": "coins", "params": {}}}}
+    s = {"title": "t", "segments": [cus("a", code="js")], "short": {"segments": [cus("b"), cus("a", code="js"), cus("a", code="js")]}}
+    with patch.object(openings, "improve") as best, patch(__name__ + "._ask", return_value={"issues": ["i"], "fixes": [{"path": ["title"], "value": "u"}]}) as ask, \
+            patch("anthropic.Anthropic"), patch.dict(os.environ, ANTHROPIC_API_KEY="k"):
+        assert refit(s, "m") == ["i"] and s["title"] == "u" and best.call_args.kwargs["custom"] is False
+        assert s["short"]["segments"][0]["visual"]["kind"] == "coins" and s["short"]["segments"][1]["visual"]["params"]["code"] == "js"
+        assert '"js"' not in ask.call_args.args[3] and refit(s, "m") == [] and ask.call_count == 1  # nothing lost: no calls
     def reply(stop, text):
         return NS(stop_reason=stop, usage=NS(output_tokens=1), content=[NS(type="text", text=text)])
     c = MagicMock()

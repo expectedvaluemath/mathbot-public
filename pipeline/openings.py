@@ -71,11 +71,12 @@ def choose(options, scores, recent, floor=7):
     return max(good, key=lambda x: float(x[1]["stay"]) + float(x[1]["clear"]) / 2)[0] if good else None
 
 
-def valid(o, segments):
+def valid(o, segments, custom=True):
     segs = o.get("segments")
     return (isinstance(segs, list) and 1 <= len(segs) <= 2 and o.get("kind") in KINDS and o.get("hook")
             and isinstance(o.get("replaces"), int) and 0 <= o["replaces"] <= min(3, len(segments) - 2)
             and all(s.get("narration") and (s.get("visual") or {}).get("kind") for s in segs)
+            and all(s["visual"]["kind"] != "custom" or (custom and s["visual"].get("fallback")) for s in segs)
             and segs[0]["visual"]["kind"] not in ("title", "text", "equation"))
 
 
@@ -94,13 +95,15 @@ def judge(client, model, options, short, results):
     return scores
 
 
-def improve(client, script, model, results="", recent=()):
-    """Give script["short"] its best opening, in place. A failure keeps the script's own."""
-    from .scriptgen import _ask
+def improve(client, script, model, results="", recent=(), custom=True):
+    """Give script["short"] its best opening, in place. A failure keeps the script's own. custom=False: no more scenes can be drawn."""
+    from .scriptgen import _ask, _lean
     short, recent = script["short"], list(recent)
     try:
         notes = open(NOTES).read() if os.path.exists(NOTES) else ""
-        ask = json.dumps({"title": script["title"], "short": short}, separators=(",", ":")) \
+        ask = _lean({"title": script["title"], "short": short}) \
+            + ("" if custom else "\n\nNo new scenes can be drawn for this video any more: don't use \"custom\" in an opening, and only talk about "
+               "what the picture you choose really shows.") \
             + (f"\n\nHow our earlier openings did with real viewers:\n{results}" if results else "") \
             + (f"\n\nHouse style notes, from what works on other channels:\n{notes}" if notes else "")
         options, scores, best = [], [], None
@@ -111,7 +114,7 @@ def improve(client, script, model, results="", recent=()):
                 "\n\nA test viewer was not won over by these (\"about\" is what they thought the video was about):\n"
                 + json.dumps(tried, ensure_ascii=False) + "\nWrite 4 better ones that fix what lost them. If they were confused, use a simpler "
                 "moment with fewer numbers and no terms a stranger wouldn't know." if second else ""))
-            new = [o for o in out["openings"] if valid(o, short["segments"])]
+            new = [o for o in out["openings"] if valid(o, short["segments"], custom)]
             print(f"openings: {len(new)} of {len(out['openings'])} usable")
             if not second:
                 own = out.get("current_kind") if out.get("current_kind") in KINDS else "stakes"
@@ -187,6 +190,8 @@ if __name__ == "__main__":
     ok = {"kind": "dare", "hook": "h", "replaces": 1, "segments": [seg]}
     assert valid(ok, [seg] * 4) and not valid({**ok, "replaces": 3}, [seg] * 4) and not valid({**ok, "segments": []}, [seg] * 4)
     assert not valid({**ok, "segments": [{"narration": "x", "visual": {"kind": "text"}}]}, [seg] * 4)
+    drawn = {"narration": "x", "visual": {"kind": "custom", "params": {}, "fallback": {"kind": "coins"}}}
+    assert valid({**ok, "segments": [drawn]}, [seg] * 4) and not valid({**ok, "segments": [drawn]}, [seg] * 4, custom=False)
     rows = [{"title": "t", "line": "l", "kind": "dare", "views": 9, "stay": s} for s in (.2, .4, .6)] + [{"title": "old", "line": None, "kind": None, "views": 5, "stay": None}]
     assert "Average by kind: dare 40% (3 Shorts)" in report(rows) and report(rows).startswith("- 60% still") and report([]) == ""
 
