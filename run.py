@@ -213,6 +213,7 @@ def produce(state, upload=True):
         entry["yt_short_id"] = youtube.upload(files["vertical"], script["short"]["title"],
                                               desc, script.get("tags", []), pub.isoformat(), syn)
         entry["publish_at"] = pub.isoformat()
+        render.save_copy(files["thumb"], os.path.join(ROOT, "thumbs", slug + ".jpg"))  # the only way to see it before the video is public
         if CFG.get("instagram", True):
             os.makedirs(OUTBOX, exist_ok=True)
             entry["ig_file"] = shutil.copy(files["vertical"], os.path.join(OUTBOX, f"{slug}.mp4"))

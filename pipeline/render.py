@@ -126,6 +126,15 @@ def best_frame(video, out_png, n=12):
     return img[cy - half:cy + half, cx - half:cx + half]
 
 
+def save_copy(png, jpg):
+    from PIL import Image
+    try:
+        os.makedirs(os.path.dirname(jpg), exist_ok=True)
+        Image.open(png).convert("RGB").resize((640, 360)).save(jpg, quality=85)
+    except Exception as e:  # the video is already uploaded: a missing copy must not stop its state from being saved
+        print("no copy of the thumbnail:", e)
+
+
 def thumbnail(text, out_png):
     """1280x720, words only: for when thumb.design() can't draw one. The key line is on a yellow highlight bar."""
     import matplotlib.patheffects as pe

@@ -83,6 +83,7 @@ jobs:
           git config user.name "mathbot"
           git config user.email "mathbot@users.noreply.github.com"
           git add state.json topics.yaml
+          if [ -d thumbs ]; then git add thumbs; fi
           if [ -d outbox ]; then git add -A outbox; fi  # a missing path made the whole add fail
           git commit -m "mathbot: update state" || echo "nothing to commit"
           git pull --rebase  # main may have moved while the video rendered
