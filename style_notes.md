@@ -3,6 +3,19 @@
 Updated automatically each week from what is working for the top math and science channels
 (styles and techniques only; never copy anyone's titles, artwork or footage). The scriptwriter reads this file.
 
+## 2026-12-29 Titles (top 15 Shorts and 12 long videos of the last 30 days vs ours, read as a viewer would)
+- A stranger must know what the video is about from the title alone. The winners name a real, familiar thing:
+  "A Reuleaux Triangle Robot Vacuum", "How Many Suns to End Night?", "These TikTok debaters are wrong about
+  probability", "Nearly Impossible Riddle From Baldur's Gate II", "Can You Solve This Wall Street Interview?".
+- Ours read like code ("16 Players, 18 Steps: Does Anyone Live?", "Halfway, Forever. Does He Arrive?"): only
+  someone who has watched the video gets them. No clipped fragments joined by colons or full stops.
+- Shorts: name the object or situation in plain words, then the twist, 3-7 words. A simple physical question
+  ("How Many ... ?") or the thing's name with a hint of surprise. Our best ("Tested Positive. Are You Sick?")
+  works because it names a familiar situation.
+- Long videos: anchor to something people already care about (a game, a job interview, a viral argument, money,
+  sport, history) plus a challenge to the viewer ("Can you solve...", "...is wrong about..."). Always true.
+- Drop "#Shorts" from titles.
+
 ## 2026-12-27 (first visual pass: top 12 breakout Shorts and their cover frames)
 - The Short's first frame is its cover in the feed. Open on ONE subject, big and centred, filling about half the
   frame and brightly lit against the dark background: a glossy shape, a planet, a rope, a dial. Never open on a
