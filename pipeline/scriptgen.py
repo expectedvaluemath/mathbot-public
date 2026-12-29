@@ -7,7 +7,7 @@ import anthropic
 
 from . import openings
 from .scenes import CATALOG
-from .thumb import OBJECTS
+from .thumb import OBJECTS, SCENES
 
 SYSTEM = """You write scripts for a faceless YouTube channel that explains statistics and
 probability with animated simulations. Audience: curious students and gamers.
@@ -99,10 +99,12 @@ Rules:
 Return ONLY JSON:
 {"title": str (per the TITLES rule; no course names like "Calculus 2"),
  "thumb_text": str (the thumbnail's words, at most 4 short ones, best 2 or 3: a question or claim that makes the viewer want the answer.
-   Never the title repeated, never the answer, and it must be true. The last line is highlighted, so end on the surprising word: "BEST TEAM LOST?", "ALL SIXES?"),
- "thumb_object": str or null (the one big object on the thumbnail, only if it is what the video is about: """ + ", ".join(OBJECTS) + """ (box = gift or
-   loot box, coin = money or betting, person = polls and crowds, pill = medicine, pin = data points, horn = Gabriel's horn). Use null if none fits:
-   the segment marked "thumb" is shown instead),
+   Never the title repeated, never the answer, and it must be true. The last line is highlighted, so end on the surprising word: "BEST TEAM LOST?", "ALL SIXES?".
+   The words and the picture make one point together: they name what is odd about what you see),
+ "thumb_object": str or null (the thumbnail's picture. It must show the thing the TITLE is about, never something the video only uses to explain
+   it: a video about walking to a wall gets the footprints, not the pizza it is explained with. Best is a scene where the puzzle is happening:
+   """ + "; ".join(f"{k} = {d}" for k, d in SCENES.items()) + """. Otherwise one object:
+   """ + "; ".join(f"{k} = {d}" for k, d in OBJECTS.items() if k not in SCENES) + """. Use null if none fits: the segment marked "thumb" is shown instead),
  "description": str (3-5 sentences + 3 hashtags),
  "tags": [str],
  "segments": [{"narration": str, "header": str (the question on the first segment, optional after), "visual": {"kind": str, "params": {...}, "fallback": {...} (custom only)},
@@ -135,7 +137,7 @@ Fix every problem, but do NOT rewrite the script: return only the changed values
 (keys and list indexes), e.g. ["segments", 3, "narration"] or ["short", "segments", 0, "visual", "params"].
 To add or remove segments, replace the whole list (["segments"]). Exactly one long-video segment has "thumb": true, the one whose
 visual shows the thing the title is about (it becomes the thumbnail); fix that too if it marks a chart or a stand-in.
-Fix thumb_text if it is false, gives away the answer or has over 4 words, and set thumb_object to null if it isn't what the video is about.
+Fix thumb_text if it is false, gives away the answer or has over 4 words, and set thumb_object to null if it isn't what the title is about.
 Return ONLY JSON: {"issues": [str], "fixes": [{"path": [str|int], "value": <new value>}]}  // [] if nothing to fix"""
 
 
@@ -201,14 +203,15 @@ wording. A trend never overrides the clarity or TITLES rules above."""
 NOTES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "style_notes.md")
 
 
-def write_script(topic, past_titles, model, trends="", closers=(), results="", recent=()):
-    """results, recent: how our earlier openings did and which kinds they were (see openings.py)."""
+def write_script(topic, past_titles, model, trends="", closers=(), results="", recent=(), thumbs=()):
+    """results, recent: how our earlier openings did and which kinds they were (see openings.py). thumbs: the last thumb_objects."""
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     # what the weekly competitor review found working; follow it unless it breaks the clarity or TITLES rules
     notes = open(NOTES).read() if os.path.exists(NOTES) else ""
     script = _ask(client, model, SYSTEM,
                   f"Topic: {topic}\nPrevious video titles (don't repeat their angle): {past_titles[-30:]}"
                   + (f"\nRecent closing questions (ask a different kind): {list(closers)[-10:]}" if closers else "")
+                  + (f"\nThe last thumbnails (use a different thumb_object): {list(thumbs)}" if thumbs else "")
                   + (TRENDS.format(trends) if trends else "")
                   + (f"\n\nApply these house style notes (newest first matters most):\n{notes}" if notes else ""))
     openings.improve(client, script, model, results=results, recent=recent)
