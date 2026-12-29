@@ -170,6 +170,36 @@
       "yt_long_id": "rQ3E-o2npxE",
       "yt_short_id": "zH6WHDGuzCE",
       "publish_at": "2026-12-30T19:00:00+00:00"
+    },
+    {
+      "slug": "your-grill-holds-3-steaks-how-fast-can-you-cook-4",
+      "title": "Your Grill Holds 3 Steaks. How Fast Can You Cook 4?",
+      "short_title": "Cooking 4 Steaks on a 3-Steak Grill",
+      "opening": {
+        "kind": "mishap",
+        "line": "The fourth steak has nowhere to go. This grill holds three."
+      },
+      "closing": "Do you flip your steak once, or keep flipping?",
+      "thumb": null,
+      "topic": "Four Steaks, Three Grill Spots: Why Can't You Beat 3 Rounds? (Each steak has 2 sides and each side needs one round on the grill)",
+      "early_trend": true,
+      "produced": "2026-12-29T13:01:56.593115+00:00",
+      "fact_check_issues": [
+        "The arithmetic and the plans check out. The swap plan finishes in 3 rounds, the obvious plan wastes 4 of 12 spots, the swap plan wastes 1 of 9, and 5 and 6 steaks need 4 rounds each.",
+        "The rule 'count the sides, divide by three, round up' is stated for 'any pile of steaks'. It fails for 1 steak (needs 2 rounds, not 1) and 2 steaks (4 sides need 2 rounds, not 2 as the rule gives, which happens to hold, but one steak breaks it, and with fewer than 3 steaks the spots are never all usable). It holds only for 3 or more steaks. The description repeats the overclaim ('Works for any number of steaks').",
+        "The description has the hashtag #probability, but the video has no probability in it.",
+        "The custom scene allows at most 5 different acts across the script. The script uses grill_intro, slow_way, smart_start, smart_finish and two_rounds in the long video, and the short adds a sixth act, full_grill.",
+        "Long segment 11 repeats the narration of segment 12 word for word. Its visual, 'Only one empty spot', is about the swap plan's spare capacity, so the narration doesn't match it.",
+        "Long segments 5 and 6 and short segment 5 refer to steaks A, B, C and D. If the grill scene falls back to the plain crowd visual, no letters are on screen. The narration should work without them.",
+        "Long segment 1's header asks 'How many rounds?' before 'round' or 'two sides' has been explained. The first frame should say what is being minimised.",
+        "The maths is correct. Eight sides over three spots rounds up to 3 rounds, two rounds hold only 6 sides, and the 5-steak (10 sides, 4 rounds) and 6-steak (12 sides, 4 rounds) examples are right. The rule is valid for 3 or more steaks."
+      ],
+      "scenes_not_drawn": [
+        "grill: two_rounds"
+      ],
+      "yt_long_id": "wyT5TlCTpUI",
+      "yt_short_id": "dkNDCEl_lGc",
+      "publish_at": "2026-12-31T19:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
@@ -225,6 +255,7 @@
     "statistics and probability",
     "statistics final exam review",
     "statistics for data science",
+    "statistics in psychology",
     "statistics lyfe jennings",
     "statistics mathematics",
     "statistics timothee chalamet",
