@@ -1,4 +1,5 @@
 """Render segments to video frames (matplotlib) and mux with narration (ffmpeg)."""
+import os
 import subprocess
 import textwrap
 import wave
