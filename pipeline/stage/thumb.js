@@ -58,15 +58,6 @@ const make = {
     const f = face(g => write(g, '$', 1.5, 1.6, 2.5, '#7a4700'), 3, 3); f.position.z = .17; G.add(f);
     G.rotation.set(.12, -.5, .1);
   },
-  heads(G) {  // five tossed coins, all heads: a big one in front of four
-    for (const [x, y, k] of [[0, 0, 1], [-1.75, 1.45, .72], [1.75, 1.45, .72], [-1.75, -1.45, .72], [1.75, -1.45, .72]]) {
-      const c = new THREE.Group();
-      c.position.set(x, y, k < 1 ? -.7 : 0); c.scale.setScalar(k); c.rotation.set(.1, -.3, x * -.08); G.add(c);
-      add(c, disc(1.5, .26), mat('#ffb21c', {metalness: .45, roughness: .35})).rotation.x = PI / 2;
-      add(c, new THREE.TorusGeometry(1.38, .1, 20, 96), gold(), 0, 0, .13);
-      const f = face(g => write(g, 'H', 1.25, 1.33, 1.9, '#7a4700'), 2.5, 2.5); f.position.z = .15; c.add(f);
-    }
-  },
   trophy(G) {
     const cup = new THREE.Group(); cup.position.y = -.2; G.add(cup);
     add(cup, lathe([V(.16, -.55), V(.2, -.3), V(.55, -.05), V(.95, .45), V(1.08, 1.1), V(1.12, 1.65)]), gold());
@@ -139,7 +130,7 @@ const make = {
 };
 
 // The glow behind each object: a colour it stands out from, and not the same for every video. Orange if not listed.
-const glow = {die: '#0a4a58', pill: '#0a4a58', pin: '#0a4a58', envelope: '#5c1230', coin: '#0d3a78', heads: '#0d3a78', dial: '#0d3a78',
+const glow = {die: '#0a4a58', pill: '#0a4a58', pin: '#0a4a58', envelope: '#5c1230', coin: '#0d3a78', dial: '#0d3a78',
   trophy: '#4a1a78', person: '#4a1a78', calculator: '#4a1a78', pizza: '#0f5230'};
 
 // Parts for the scenes below. The camera sees about 15 x 8.5 units; y = 0 is the floor and the words are at the top left.
@@ -160,6 +151,17 @@ const pile = (n, seed = 1) => G => {  // n coins lying on each other
     add(G, new THREE.CylinderGeometry(.92, .92, .2, 48), mat('#ffb21c', {metalness: .5, roughness: .35}), x, y, z);
     for (const s of [-1, 1]) add(G, new THREE.TorusGeometry(.86, .06, 12, 48), gold(), x, y + s * .09, z).rotation.x = PI / 2;
   }
+};
+const label = (G, text, size, color, x, y, z, turn = 0) => {
+  const f = face(g => write(g, text, size, size * 1.05, size * 1.3, color), size * 2, size * 2);
+  f.position.set(x, y, z); f.rotation.y = turn; G.add(f);
+};
+const worried = G => {  // a face for someone()
+  for (const s of [-1, 1]) {
+    add(G, new THREE.SphereGeometry(.17, 24, 16), mat('#fff'), s * .27, 3.12, .62); add(G, new THREE.SphereGeometry(.085, 16, 12), mat('#101014'), s * .25, 3.1, .77);
+    add(G, new THREE.CapsuleGeometry(.04, .24, 4, 8), mat('#101014'), s * .3, 3.4, .66).rotation.z = PI / 2 - s * .4;
+  }
+  add(G, new THREE.TorusGeometry(.17, .045, 12, 24, PI), mat('#101014'), 0, 2.68, .66);
 };
 const arrow = color => G => {  // points up, 4 tall
   const g = new THREE.ExtrudeGeometry(new THREE.Shape([V(-.5, 0), V(.5, 0), V(.5, 2.2), V(1.25, 2.2), V(0, 4), V(-1.25, 2.2), V(-.5, 2.2)]),
@@ -261,6 +263,110 @@ const scenes = {
     });
     return {floor: '#16306f'};
   },
+  heads(S) {  // five heads in a row, and the next coin still spinning
+    const flat = (r, text) => G => {
+      add(G, disc(r, .26 * r), mat('#ffb21c', {metalness: .45, roughness: .35})).rotation.x = PI / 2;
+      for (const s of [-1, 1]) add(G, new THREE.TorusGeometry(r * .92, .07 * r, 16, 80), gold(), 0, 0, s * .13 * r);
+      label(G, text, r * .85, '#7a4700', 0, 0, .14 * r);
+    };
+    for (let i = 0; i < 5; i++) put(S, flat(.95, 'H'), -5.6 + i * 1.92, 1, 1.5, 1, [0, .25, 0]);
+    put(S, flat(2.2, '?'), 4.7, 4, 0, 1, [.1, -.5, .12]);
+    for (const [r, o] of [[2.75, .5], [3.05, .25]]) for (const a of [.4, PI + .4]) add(S, new THREE.TorusGeometry(r, .05, 8, 60, 1.1), glowing('#ffe9a0', 1 + o), 4.7, 4, -.3).rotation.z = a;
+    return {floor: '#12479c'};
+  },
+  goat(S) {  // the goat door is open, two are still closed
+    const W = new THREE.Group(); W.scale.setScalar(.84); W.position.x = .5; S.add(W);
+    for (const [i, x] of [1.1, 4, 6.9].entries()) {
+      const open = i === 2;
+      add(W, box(2.6, 5.6, .3, .05), gloss('#f4f1ea'), x, 2.8, -.3); add(W, new THREE.PlaneGeometry(2.15, 5.2), mat(open ? '#07080c' : '#fff'), x, 2.65, -.13);
+      const hinge = new THREE.Group(); hinge.position.set(x - 1.07, 0, 0); hinge.rotation.y = open ? -1.9 : 0; W.add(hinge);
+      add(hinge, box(2.14, 5.2, .16, .05), gloss('#e0402f'), 1.07, 2.65); add(hinge, new THREE.SphereGeometry(.15, 24, 16), gold(), 1.85, 2.4, .18);
+      if (!open) label(W, i + 1, 1, '#ffd21f', x, 3.4, .1);
+    }
+    put(S, G => {
+      const fur = mat('#f3efe6', {roughness: .8}), dark = mat('#2a2420', {roughness: .6}), horn = mat('#9a7b52', {roughness: .5});
+      const b = add(G, new THREE.CapsuleGeometry(.85, 1.5, 12, 40), fur, -.4, 1.9); b.rotation.z = PI / 2;
+      for (const x of [-1.3, .55]) for (const z of [-.42, .42]) { add(G, new THREE.CylinderGeometry(.2, .16, 1.3, 20), fur, x, .85, z); add(G, new THREE.CylinderGeometry(.19, .22, .3, 20), dark, x, .15, z); }
+      add(G, new THREE.CapsuleGeometry(.42, .9, 10, 32), fur, .95, 2.6).rotation.z = -.5;
+      const H = new THREE.Group(); H.position.set(1.4, 3.35, 0); H.rotation.y = -.75; G.add(H);
+      add(H, new THREE.SphereGeometry(.6, 40, 30), fur).scale.set(1.05, .95, .9);
+      add(H, new THREE.CapsuleGeometry(.34, .4, 10, 30), fur, .62, -.22).rotation.z = 1.25; add(H, new THREE.SphereGeometry(.2, 24, 16), mat('#e79a8c'), 1.02, -.26).scale.set(.6, .8, 1.2);
+      for (const z of [-1, 1]) {
+        add(H, new THREE.SphereGeometry(.17, 24, 16), mat('#ffd21f'), .38, .2, z * .4); add(H, new THREE.SphereGeometry(.09, 16, 12), dark, .47, .21, z * .5).scale.y = .6;
+        const ear = add(H, new THREE.SphereGeometry(.34, 24, 16), fur, -.15, .15, z * .78); ear.scale.set(.5, .35, 1.1); ear.rotation.x = z * .35;
+        const h = add(H, new THREE.TorusGeometry(.5, .1, 14, 30, 1.9), horn, -.45, .55, z * .25); h.rotation.set(0, z * .3, .35);
+      }
+      add(H, new THREE.ConeGeometry(.17, .6, 20), fur, .55, -.75).rotation.z = PI;
+    }, -3, 0, 4, .74, [0, .1, 0]);
+    return {floor: '#5a1fa0'};
+  },
+  birthday(S) {  // 23 people, two of them with a party hat and one cake
+    const hat = c => G => { someone('#ffd21f')(G); add(G, new THREE.ConeGeometry(.5, 1.25, 40), gloss(c), 0, 4.15); add(G, new THREE.SphereGeometry(.17, 20, 16), gloss('#fff'), 0, 4.8); };
+    for (let i = 0; i < 21; i++) put(S, someone('#4d6bb5'), -7.2 + (i % 7) * 2.4 + (i > 6 && i < 14 ? 1.2 : 0), 0, -2 - Math.floor(i / 7) * 2.4, .55);
+    put(S, hat('#ff3b6b'), 1.5, 0, 3, .72); put(S, hat('#25c2d3'), 5.1, 0, 3, .72);
+    const C = new THREE.Group(); C.position.set(3.3, 0, 3.6); C.scale.setScalar(.85); S.add(C);
+    add(C, disc(1.5, .1), gloss('#fff'), 0, .05); add(C, disc(1.25, .8), gloss('#ff8fb3'), 0, .5); add(C, disc(1.28, .22), gloss('#fff'), 0, .95); add(C, disc(.8, .6), gloss('#ff8fb3'), 0, 1.3); add(C, disc(.83, .18), gloss('#fff'), 0, 1.62);
+    for (const [x, z] of [[-.4, 0], [0, .3], [.4, 0], [0, -.3]]) { add(C, disc(.06, .5), gloss('#4da3ff'), x, 1.95, z); const f = add(C, new THREE.SphereGeometry(.1, 16, 12), glowing('#ffb300', 4), x, 2.33, z); f.scale.y = 1.7; f.castShadow = false; }
+    lamp(S, '#ffb300', 14, 3, 3, 4);
+    return {floor: '#4a1f9c'};
+  },
+  zoom(S) {  // a curve, and under the magnifying glass it is a straight line
+    const wave = x => 1.9 + 1.2 * Math.sin(x * .62 - .2), pts = [...Array(80)].map((_, i) => { const x = -10 + i * .26; return new THREE.Vector3(x, wave(x), 0); });
+    add(S, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 300, .16, 16), glowing('#ffd21f', 1.3));
+    const L = new THREE.Group(); L.position.set(4.5, 3.2, 2); L.scale.setScalar(.9); S.add(L);
+    add(L, disc(2.45, .1), mat('#e9f3ff', {roughness: .3})).rotation.x = PI / 2; add(L, new THREE.TorusGeometry(2.55, .24, 24, 96), steel());
+    beam(L, [-1.95, 1.15, .12], [1.95, -1.15, .12], .3, glowing('#ff3b30', 1.1));
+    const h = add(L, new THREE.CapsuleGeometry(.32, 2.6, 10, 30), gloss('#17181d'), 3, -3, 0); h.rotation.z = PI / 4;
+    return {floor: '#0f3f8c'};
+  },
+  positive(S) {  // a giant positive test next to a worried person
+    put(S, G => {
+      add(G, box(3.4, 7, .7, .3), gloss('#f7f7f4')); add(G, box(1.5, 3, .1, .2), mat('#d9dde2'), 0, 1, .36); add(G, box(1.25, 2.75, .1, .15), mat('#fff'), 0, 1, .39);
+      for (const y of [1.7, .5]) add(G, box(1.15, .32, .06, .03), glowing('#ff1f3d', 1.1), 0, y, .45);
+      label(G, '+', 1.2, '#ff1f3d', 0, -2.1, .37);
+    }, 4.5, 3.6, 0, .98, [-.08, -.35, -.1]);
+    put(S, G => { someone('#ffd21f')(G); worried(G); }, -.6, 0, 1.8, 1, [0, .25, 0]);
+    lamp(S, '#ff3050', 25, 2.5, 3, 4);
+    return {floor: '#0b7285'};
+  },
+  bridge(S) {  // glass panels over a drop: one just broke, which is next?
+    const B = new THREE.Group(); B.position.set(2.3, 0, 0); B.rotation.y = -.22; S.add(B);
+    const glass = new THREE.MeshPhysicalMaterial({color: '#7fe3ff', emissive: '#1c8fc0', emissiveIntensity: .45, roughness: .08, transparent: true, opacity: .78, clearcoat: 1});
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
+      const z = 5 - i * 2.7, x = s * 1.45;
+      if (i === 1 && s === 1) for (let k = 0; k < 16; k++) {
+        const c = add(B, new THREE.CylinderGeometry(.24 + .12 * (k % 4), .22 + .12 * (k % 4), .08, 3), glass, x + 1.1 * Math.sin(k * 2.4), -.3 - (k % 5) * .5, z + Math.cos(k * 1.9)); c.rotation.set(k, k * 2, k * .7);
+      } else add(B, box(2.3, .14, 2.1, .05), glass, x, 0, z);
+    }
+    for (const x of [-2.8, 0, 2.8]) add(B, box(.22, .22, 26, .05), gloss('#ff3b6b'), x, -.05, -5);
+    put(B, G => { someone('#ffd21f')(G); worried(G); }, -1.45, .08, 2.3, .82, [0, .3, 0]);
+    lamp(S, '#ff3b6b', 60, 2, -4, 4);
+    return {floor: '#7a1046', depth: -16, eye: [0, 6.6, 15], at: [0, 1.2, 0]};
+  },
+  paint(S) {  // paint pours into a horn that never ends
+    const pts = [...Array(161)].map((_, i) => { const x = 1 + 30 * (i / 160) ** 1.8; return V(2.5 / x, (x - 1) * .75); }), g = new THREE.Group(); g.position.set(4.1, 3.9, 0); S.add(g);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, -.17, -.5).normalize());
+    add(g, new THREE.LatheGeometry(pts, 128), gloss('#19b5d8')); add(g, new THREE.TorusGeometry(2.5, .11, 20, 96), steel()).rotation.x = PI / 2;
+    add(g, disc(2.38, .05), gloss('#ff7a00', {emissive: '#ff5a00', emissiveIntensity: .35}), 0, .05);
+    const B = new THREE.Group(); B.position.set(-2.6, 0, 3.2); B.rotation.z = .02; S.add(B);
+    add(B, new THREE.CylinderGeometry(1.15, .95, 1.9, 64, 1, true), steel(), 0, .95); add(B, new THREE.TorusGeometry(1.15, .07, 16, 64), steel(), 0, 1.9).rotation.x = PI / 2; add(B, disc(1.12, .06), gloss('#ff7a00', {emissive: '#ff5a00', emissiveIntensity: .35}), 0, 1.8);
+    for (const [a, l] of [[.1, .9], [.55, .5], [-.4, .35]]) add(B, new THREE.CapsuleGeometry(.13, l, 10, 24), gloss('#ff7a00', {emissive: '#ff5a00', emissiveIntensity: .35}), 1.17 * Math.sin(a), 1.85 - l / 2, 1.17 * Math.cos(a));
+    return {floor: '#5a1fa0'};
+  },
+  needle(S) {  // a giant dial that stops on one exact point
+    put(S, G => { make.dial(G); }, 4.35, 3.1, 0, 1.55);
+    return {floor: '#8c1532'};
+  },
+  empty(S) {  // box after box, all open, all empty
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) put(S, G => {
+      const m = mat('#c98a4c', {roughness: .8}), inside = mat('#3a2413', {roughness: .9});
+      for (const [w, d, x, z] of [[2, .1, 0, 1], [2, .1, 0, -1], [.1, 2, 1, 0], [.1, 2, -1, 0]]) add(G, new THREE.BoxGeometry(w, 1.4, d), m, x, .7, z);
+      add(G, new THREE.BoxGeometry(1.9, .05, 1.9), inside, 0, .3, 0);
+      for (const s of [-1, 1]) { const f = add(G, new THREE.BoxGeometry(.9, .07, 2), m, s * 1.38, 1.6, 0); f.rotation.z = s * .5; const e = add(G, new THREE.BoxGeometry(2, .07, .9), m, 0, 1.6, s * 1.38); e.rotation.x = -s * .5; }
+    }, -9 + c * 2.35, 0, 3.4 - r * 2.5, .68, [0, (c * 7 + r * 3) % 5 * .06 - .12, 0]);
+    put(S, G => { someone('#ffd21f')(G); worried(G); }, 3.7, .9, 3.4, 1.05, [0, -.1, 0]);
+    return {floor: '#12479c', eye: [0, 7.6, 16], at: [0, 2.1, 0]};
+  },
   steps(S) {  // footprints that shrink on the way to a wall
     const w = new THREE.Group(); w.rotation.y = -PI / 2; w.position.set(5, 6, 0); S.add(w);
     add(w, new THREE.BoxGeometry(26, 12, .5), mat('#8d8379', {roughness: 1}), 0, 0, -.31);
@@ -286,9 +392,9 @@ const scenes = {
 };
 
 function scene(R, S, name) {
-  const {floor, eye = [0, 4.6, 16], at = [0, 2.7, 0]} = scenes[name](S), cam = new THREE.PerspectiveCamera(30, 1280 / 720, .1, 200);
+  const {floor, depth = 0, eye = [0, 4.6, 16], at = [0, 2.7, 0]} = scenes[name](S), cam = new THREE.PerspectiveCamera(30, 1280 / 720, .1, 200);
   const back = new THREE.Color(floor);
-  add(S, new THREE.PlaneGeometry(200, 200), mat(floor, {roughness: .7})).rotation.x = -PI / 2;
+  add(S, new THREE.PlaneGeometry(200, 200), mat(floor, {roughness: .7}), 0, depth).rotation.x = -PI / 2;
   S.background = back.clone().multiplyScalar(.55); S.fog = new THREE.Fog(S.background, 20, 42);
   const key = new THREE.SpotLight('#fff', 110, 0, .7, .6, 1.4);
   key.position.set(-6, 16, 11); key.target.position.set(1, 0, 0); key.castShadow = true;
