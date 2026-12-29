@@ -118,14 +118,19 @@ def make_videos(script, workdir, silent=False):
         print(f"rendered {mp4} ({sum(durs):.0f}s)")
     results["thumb"] = os.path.join(workdir, "thumb.png")
     try:
-        words, thing, picture = script.get("thumb_text") or script["title"], script.get("thumb_object"), None
+        words, thing = script.get("thumb_text") or script["title"], script.get("thumb_object")
+        fits = lambda: silent or thumb.fits(results["thumb"], script["title"], CFG["model"])  # silent: a render test without API calls
+        if thing in thumb.OBJECTS:
+            thumb.design(words, results["thumb"], thing)
+            if fits():
+                return results
         clip, seg = results.get("long_clean", results["long"]), render.thumb_segment(script["segments"])
-        if thing not in thumb.OBJECTS and seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
+        if seg and "long_clean" in results:  # the subject alone: no labels, and few frames so it's quick
             from pipeline import manim_render
             clip = manim_render.render([seg], [8], os.path.join(workdir, "subject.mp4"), "long", 5, plain=True)
-        if thing not in thumb.OBJECTS:
-            picture = render.best_frame(clip, results["thumb"])
-        thumb.design(words, results["thumb"], thing, picture)
+        thumb.design(words, results["thumb"], picture=render.best_frame(clip, results["thumb"]))
+        if not fits():
+            raise ValueError("no picture shows what the title is about")
     except Exception as e:  # never lose a video over its thumbnail
         print("thumbnail design failed, text only:", e)
         render.thumbnail(script.get("thumb_text") or script["title"], results["thumb"])
@@ -175,7 +180,7 @@ def produce(state, upload=True):
         results, recent = openings.results(state), [v["opening"]["kind"] for v in state["videos"] if v.get("opening")]
         script, issues = scriptgen.write_script(topic, past, model, trend, [v["closing"] for v in state["videos"] if v.get("closing")],
                                                 results=results,
-                                                recent=recent)
+                                                recent=recent, thumbs=[v["thumb"] for v in state["videos"][-4:] if v.get("thumb")])
     print("fact-check fixed:", issues)
     missing = []
     if not saved:  # a saved script already carries its drawing code
@@ -195,6 +200,7 @@ def produce(state, upload=True):
     entry = {"slug": slug, "title": script["title"], "short_title": script["short"]["title"],
              "opening": {"kind": script["short"].get("opening"), "line": script["short"]["segments"][0]["narration"]},
              "closing": script["short"]["segments"][-1]["narration"],
+             "thumb": script.get("thumb_object"),
              "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
     if upload:
         from pipeline import youtube
