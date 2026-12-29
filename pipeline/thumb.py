@@ -14,7 +14,11 @@ SCENES = {  # a puzzle in the middle of happening: what works best
     "arrows": "two small arrows up and one huge arrow down", "friends": "one popular person linked to everyone else",
     "slices": "a whole pizza, then half, a quarter, an eighth", "hill": "someone blindfolded on a steep hill",
     "loops": "colorful strings tied into linked loops", "steps": "footprints that shrink on the way to a brick wall",
-    "heads": "five coins that all show heads"}
+    "heads": "five coins that show heads, and the next one still spinning", "goat": "a goat, one open door and two closed ones",
+    "birthday": "23 people, two with party hats and a cake", "zoom": "a curve that looks straight under a magnifying glass",
+    "positive": "a worried person next to a giant positive test", "bridge": "someone on a glass bridge, the panel beside them just broke",
+    "paint": "a horn that never ends, filled with paint", "needle": "a giant dial that stops on one exact point",
+    "empty": "someone in front of dozens of open, empty boxes"}
 OBJECTS = {**SCENES, "die": "one die", "coin": "one gold coin", "trophy": "a trophy", "box": "a gift or loot box", "pizza": "a pizza",
            "calculator": "a calculator", "envelope": "a letter or email", "person": "one figure", "pill": "a pill", "pin": "a push pin",
            "dial": "a dial with a needle", "horn": "Gabriel's horn"}
