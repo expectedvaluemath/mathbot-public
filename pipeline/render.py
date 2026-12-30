@@ -10,6 +10,7 @@ import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
 
+from . import sfx
 from .scenes import CHARTS, SCENES, BG, FG
 
 FORMATS = {"long": (1920, 1080), "vertical": (1080, 1920)}
@@ -29,10 +30,9 @@ def caption_chunks(narration, words_per_chunk=7):
 def build_audio(clips, durations, out_wav, sr=44100):
     """Concatenate per-segment audio (any format ffmpeg reads) with padding."""
     parts = []
-    # soft rising "swish" on every cut: cheap sound design that makes transitions feel intentional
-    n = int(0.18 * sr)
-    tt = np.arange(n) / sr
-    swish = (np.sin(2 * np.pi * (300 * tt + 2500 * tt ** 2)) * np.hanning(n) * 0.10 * 32767).astype(np.int16)
+    # a different quiet effect on every cut, in a new order each video
+    rng = np.random.default_rng()
+    effects = [None] + [(sfx.make(name, rng, sr) * 32767).astype(np.int16) for name in sfx.deal(len(clips) - 1, rng)]
     for i, (clip, dur) in enumerate(zip(clips, durations)):
         if clip:
             raw = subprocess.run(["ffmpeg", "-v", "error", "-i", clip, "-f", "s16le", "-ac", "1",
@@ -42,8 +42,9 @@ def build_audio(clips, durations, out_wav, sr=44100):
             a = np.zeros(0, np.int16)
         target = int(dur * sr)
         a = np.concatenate([a[:target], np.zeros(max(0, target - len(a)), np.int16)])
-        if i and len(a) >= n:
-            a = np.clip(a.astype(np.int32) + np.pad(swish, (0, len(a) - n)), -32768, 32767).astype(np.int16)
+        if i:
+            fx = effects[i][:len(a)]
+            a = np.clip(a.astype(np.int32) + np.pad(fx, (0, len(a) - len(fx))), -32768, 32767).astype(np.int16)
         parts.append(a)
     with wave.open(out_wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
