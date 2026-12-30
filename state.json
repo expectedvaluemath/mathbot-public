@@ -144,7 +144,12 @@
       ],
       "yt_long_id": "kfSZWZNYzlA",
       "yt_short_id": "1_evMQUuazg",
-      "publish_at": "2026-12-29T19:00:00+00:00"
+      "publish_at": "2026-12-29T19:00:00+00:00",
+      "follow_ups": [
+        "Is 1-2-3-4-5-6 a worse lottery ticket than a random pick? In a 6-from-49 lottery every ticket has the same chance, 1 in 13,983,816 (49 choose 6), so the 'pattern' is exactly as likely to win as any other set. Show the real lottery balls dropping from a drum (custom, scene 'lottery drum', fallback loot_boxes), then a text line with the number. Close on the catch: if a popular pattern does win, more people share the prize.",
+        "Shuffle a deck of cards: has that exact order ever existed before? There are 52! \u2248 8.07 x 10^67 possible orders, so a well-shuffled deck is almost certainly in an order never seen in history. Show a real deck being shuffled and the cards fanned out (custom, scene 'card deck', fallback text), then the equation 52! with the number. Compare it to something tangible, like the number of grains of sand on Earth being tiny next to it.",
+        "Two coin patterns are equally likely on any two flips, so why does waiting for Heads-Heads take longer than waiting for Heads-Tails? On average it takes 6 flips to first see HH but only 4 to see HT (checked). Show real coins landing one by one with each pattern being spotted (coins, 30 flips), then a bar of the two average waits. The reason: after a miss, HT keeps a head's progress when it fails, while HH falls all the way back to the start."
+      ]
     },
     {
       "slug": "you-can-never-reach-a-wall-right",
@@ -200,6 +205,32 @@
       "yt_long_id": "wyT5TlCTpUI",
       "yt_short_id": "dkNDCEl_lGc",
       "publish_at": "2026-12-31T19:00:00+00:00"
+    },
+    {
+      "slug": "why-do-two-dice-keep-landing-on-7",
+      "title": "Why Do Two Dice Keep Landing on 7?",
+      "short_title": "Why Is 12 So Hard to Roll?",
+      "opening": {
+        "kind": "stakes",
+        "line": "Your $20 is on twelve. Your friend took seven. Two dice add up: is twelve as likely?"
+      },
+      "closing": "What's the unluckiest number you ever needed to roll?",
+      "thumb": "dice",
+      "topic": "Why Does Two-Dice Roll Almost Always Land Near 7? Roll Them and Count the Ways",
+      "early_trend": true,
+      "produced": "2026-12-30T12:55:28.756754+00:00",
+      "fact_check_issues": [
+        "Long segment 13 says that for any red die exactly one blue number makes 7, but its visual reuses the 'make_seven' act, which shows six pairs and a '7: 6 pairs' counter. The visual doesn't match the narration. It needs its own act that shows one red die matched with its single blue partner, and 12 needing a red 6 first.",
+        "No other mathematical errors found. 6/36 = 1/6, 1/36, 16/36 \u2248 44.4%, 2/36 \u2248 5.6% and the factor of 8 are all correct. The Catan red 6 and 8 tokens are accurate. Both closing questions are about the video's subject and can be answered from experience.",
+        "Long segment 12 says the two ends, 2 and 12, 'have one pair each, about 5.6%'. That is ambiguous. Each end is 1/36, about 2.8%. The 5.6% (2/36) is the two ends combined, which is what the bar shows.",
+        "Short segment 5 states a specific simulated outcome ('Seven showed up about six times as often'). A simulated run won't hit exactly 6 to 1, so it should be framed as what the run approaches, not as a fixed result."
+      ],
+      "scenes_not_drawn": [
+        "dice_table: make_seven"
+      ],
+      "yt_long_id": "SR43aBq5sR0",
+      "yt_short_id": "0icY5CQalGI",
+      "publish_at": "2027-01-01T19:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
@@ -221,11 +252,13 @@
     "math puzzle game",
     "math puzzle short",
     "math puzzles",
+    "math puzzles brain teasers",
     "math puzzles for adults",
     "math puzzles for grade 3",
     "math puzzles for grade 5",
     "math puzzles for kids",
     "math puzzles for students",
+    "math puzzles with answers",
     "math quiz",
     "math songs",
     "math symbols band",
@@ -268,6 +301,7 @@
     "why is math so hard",
     "why is math so hard for me",
     "why is math so hard to understand",
-    "why is math so important"
+    "why is math so important",
+    "why is math the language of the universe"
   ]
 }

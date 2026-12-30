@@ -24,14 +24,32 @@
   at four wins), then show 100 series (crowd, 61 won and 39 lost by the better team)
   and bar for its chance of losing a best of 1, 3, 5 and 7: 45%, 43%, 41%, 39%. Payoff:
   it takes a best of 269 before the better team wins 95% of the time.'
+- 'Is 1-2-3-4-5-6 a worse lottery ticket than a random pick? In a 6-from-49 lottery
+  every ticket has the same chance, 1 in 13,983,816 (49 choose 6), so the ''pattern''
+  is exactly as likely to win as any other set. Show the real lottery balls dropping
+  from a drum (custom, scene ''lottery drum'', fallback loot_boxes), then a text line
+  with the number. Close on the catch: if a popular pattern does win, more people
+  share the prize.'
 - 'You view 100 apartments one at a time and must accept or reject each on the spot,
   with no going back. What''s the best strategy? Reject the first 37, then take the
   first one better than all you''ve seen: this finds the single best about 37% of
   the time (1/e). Show the apartments as a row of doors opening one by one (custom,
   scene ''apartment doors'', fallback crowd with the box icon), then a bar of how
   the win chance changes with how many you skip.'
+- 'Shuffle a deck of cards: has that exact order ever existed before? There are 52!
+  ≈ 8.07 x 10^67 possible orders, so a well-shuffled deck is almost certainly in an
+  order never seen in history. Show a real deck being shuffled and the cards fanned
+  out (custom, scene ''card deck'', fallback text), then the equation 52! with the
+  number. Compare it to something tangible, like the number of grains of sand on Earth
+  being tiny next to it.'
 - How can a poll of just 1,000 people describe a whole country? Show the real people
   (crowd), then law_of_large_numbers.
+- 'Two coin patterns are equally likely on any two flips, so why does waiting for
+  Heads-Heads take longer than waiting for Heads-Tails? On average it takes 6 flips
+  to first see HH but only 4 to see HT (checked). Show real coins landing one by one
+  with each pattern being spotted (coins, 30 flips), then a bar of the two average
+  waits. The reason: after a miss, HT keeps a head''s progress when it fails, while
+  HH falls all the way back to the start.'
 - 'A coin flip multiplies your $100 by 1.5 on heads and by 0.6 on tails. Average gain
   per flip: +5%. So why does almost everyone end up poorer? Show the real coin tosses
   with the money stack growing and shrinking (coins, 30 flips, p 0.5). Heads then
