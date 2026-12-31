@@ -1,6 +1,7 @@
 """Scenes drawn for one video. When the script needs a thing no built-in scene shows, Claude writes three.js code for
 it, headless Chrome draws test frames, and Claude looks at those and fixes the code until the thing is recognizable.
-An act that never gets there is dropped, and its segments use the fallback visual the script gave (run.sanitize)."""
+An act that never gets there is dropped, and its segments use the fallback visual the script gave (run.sanitize),
+or another act of the same scene if that fallback is only words."""
 import base64
 import json
 import os
@@ -221,8 +222,15 @@ def build(script, topic, model):
         v = seg.get("visual") or {}
         if v.get("kind") == "custom":
             code, good = done.get(v["params"]["scene"]) or (None, [])
-            if v["params"]["act"] in good:
+            act = v["params"]["act"]
+            if act in good:
                 v["params"]["code"] = code
+            elif good and (v.get("fallback") or {}).get("kind") in (None, "text", "title"):
+                # the real thing again beats a card with words; scriptgen.refit then fits the narration to it
+                order = list(scenes[v["params"]["scene"]])
+                near = min(good, key=lambda a: abs(order.index(a) - order.index(act)))
+                v["fallback"] = {"kind": "custom", "params": {"scene": v["params"]["scene"], "act": near, "code": code,
+                                                              "show": scenes[v["params"]["scene"]][near]["show"]}}
     return [f"{n}: {a}" for n in scenes for a in scenes[n] if a not in (done.get(n) or (None, []))[1]]
 
 
@@ -248,6 +256,11 @@ if __name__ == "__main__":  # python -m pipeline.custom: self-check; with a fold
         assert draw("x", wanted(script)["x"], "t", "m", None) == ("three", ["a", "b"])
     with mock.patch.dict(globals(), draw=lambda *a: ("js", ["a"])), mock.patch("anthropic.Anthropic"), mock.patch.dict(os.environ, ANTHROPIC_API_KEY="k"):
         assert build(script, "t", "m") == ["x: b"] and [s_["visual"]["params"].get("code") for s_ in script["segments"]] == ["js", None]
+    fall = lambda act, **f: {**seg(act), "visual": {**seg(act)["visual"], "fallback": f}}
+    script = {"segments": [seg("a"), fall("b", kind="text"), fall("b", kind="bar")], "short": {"segments": []}}
+    with mock.patch.dict(globals(), draw=lambda *a: ("js", ["a"])), mock.patch("anthropic.Anthropic"), mock.patch.dict(os.environ, ANTHROPIC_API_KEY="k"):
+        build(script, "t", "m")
+    assert [s_["visual"].get("fallback", {}).get("params", {}).get("act") for s_ in script["segments"]] == [None, "a", None]
     good = """kit.wall(); const b = kit.put(kit.scene, new kit.THREE.SphereGeometry(1.5), kit.std('#a05010'));
         return st => { b.position.x = kit.lerp(-2, 2, kit.ease(st.u)); };"""
     for code, says in ((good, None), (good.replace("b.position.x =", "b.position.x +="), "twice"), ("nope(", "failed"), ("kit.wall(); return st => {};", "empty")):
