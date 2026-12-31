@@ -108,6 +108,8 @@ def make_videos(script, workdir, silent=False):
             silent_mp4 = manim_render.render(segs, durs, os.path.join(d, "silent.mp4"), fmt, CFG.get("fps", 30), brand=brand,
                                              header=script["short"].get("hook", "") if short else "")
             results[fmt + "_clean"] = silent_mp4  # no burned captions: better thumbnail frames
+            results[fmt + "_stills"] = render.stills(silent_mp4)
+            print(f"{fmt}: picture stands still at [start, seconds]:", results[fmt + "_stills"] or "never")
             render.finalize(silent_mp4, wav, pick_music(d), segs, durs, fmt, mp4, CFG.get("music_volume", 0.22), pad)
         except Exception:
             import traceback
@@ -201,6 +203,7 @@ def produce(state, upload=True):
              "opening": {"kind": script["short"].get("opening"), "line": script["short"]["segments"][0]["narration"]},
              "closing": script["short"]["segments"][-1]["narration"],
              "thumb": script.get("thumb_object"),
+             "still_stretches": {f: files.get(f + "_stills", []) for f in ("long", "vertical")},
              "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
     if upload:
         from pipeline import youtube

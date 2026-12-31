@@ -1,4 +1,5 @@
 """Render segments to video frames (matplotlib) and mux with narration (ffmpeg)."""
+import re
 import subprocess
 import textwrap
 import wave
@@ -238,6 +239,15 @@ def ambient_music(seconds, path, sr=44100, seed=0):
         w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
+def stills(video, longest=2.5):
+    """[start, seconds] of every stretch where the picture stands still (give it the video without captions)."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", video, "-an", "-vf", f"fps=6,scale=480:-2,tpad=stop_duration=1:color=white,"
+                          f"freezedetect=n=0.0002:d={longest}",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr  # only a report: never fails a run
+    starts, lengths = (re.findall(rf"freeze_{k}: ([\d.]+)", log) for k in ("start", "duration"))
+    return [[round(float(a), 1), round(float(n), 1)] for a, n in zip(starts, lengths)]
+
+
 def finalize(video, voice_wav, music, segments, durations, fmt, out_mp4, music_volume=0.22, pad=PAD):
     """Burn captions, duck music under the voice, mux everything."""
     import os
@@ -280,4 +290,8 @@ if __name__ == "__main__":
     make_ass([{"narration": "one two three four five six seven", "_words": [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4]}] * 2, [2.0, 2.0], "long", p)
     starts = [l.split(",")[1] for l in open(p) if l.startswith("Dialogue")]
     assert starts == ["0:00:00.00", "0:00:01.00", "0:00:02.20", "0:00:03.00"]  # only the video's first caption is early
+    clip = p[:-3] + "mp4"  # 1 s moving, 4 s still, to the very end
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=d=1:r=10,tpad=stop_mode=clone:stop_duration=4", clip], check=True)
+    (start, length), = stills(clip)
+    assert 0.5 < start < 1.5 and 3.5 < length < 4.6
     print("ok")
