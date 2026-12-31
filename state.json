@@ -174,7 +174,12 @@
       ],
       "yt_long_id": "rQ3E-o2npxE",
       "yt_short_id": "zH6WHDGuzCE",
-      "publish_at": "2026-12-30T19:00:00+00:00"
+      "publish_at": "2026-12-30T19:00:00+00:00",
+      "follow_ups": [
+        "Collect all 6 faces of a die: how many rolls does it take? Average about 14.7 rolls (6 x (1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6)), and the last missing face alone takes about 6 of them. Show real dice tumbling (dice, 1 die, 8 rolls, with the new faces being ticked off), then a bar of the average wait for the 1st, 2nd... 6th new face: 1, 1.2, 1.5, 2, 3, 6. The same trap as completing a sticker or cereal-toy set.",
+        "Wrap a rope tight around the Earth's equator, then make it exactly 1 metre longer and lift it so it floats the same height all the way round. Could you slip a hand under it, or a mouse, or nothing? The gap is 1/(2\u03c0) \u2248 16 cm, and it is the same for a basketball as for the planet. Show a rope ring around a globe lifting evenly (custom, scene 'rope globe', fallback text), then an equation: added length = 2\u03c0 x gap.",
+        "Fold a sheet of paper in half 42 times: how thick is the stack? Start with 0.1 mm and double it each fold, and 2^42 x 0.1 mm is about 440,000 km, past the Moon (about 384,400 km). Show a real sheet being folded and the stack growing (custom, scene 'paper fold', fallback text), then an equation with the number. Say that real paper can't be folded that many times; the math is the surprise."
+      ]
     },
     {
       "slug": "your-grill-holds-3-steaks-how-fast-can-you-cook-4",
@@ -231,6 +236,35 @@
       "yt_long_id": "SR43aBq5sR0",
       "yt_short_id": "0icY5CQalGI",
       "publish_at": "2027-01-01T19:00:00+00:00"
+    },
+    {
+      "slug": "do-triangle-wheels-spill-the-wine",
+      "title": "Do Triangle Wheels Spill the Wine?",
+      "short_title": "Can a Wheel With Corners Roll Smoothly?",
+      "opening": {
+        "kind": "wrong_gut",
+        "line": "Wheels with corners must bump, right? Spill?"
+      },
+      "closing": "Would you ride a bike on triangle wheels?",
+      "thumb": null,
+      "topic": "Can a wheel that isn't round roll a table smoothly? A Reuleaux triangle has corners, yet a plank on rollers of this shape stays perfectly level. Show three Reuleaux-triangle rollers rolling under a flat plank with a full glass of wine on top, and the plank staying level. Then show why: every width across the shape is the same (constant width), so the height never changes.",
+      "early_trend": true,
+      "produced": "2026-12-31T13:11:50.977651+00:00",
+      "fact_check_issues": [
+        "Segment 2 says 'the wine never moves', which is misleading because the wine travels forward with the plank. The claim should be that it stays level and doesn't slosh.",
+        "Segment 8 says 'a triangle with 10-centimetre sides' but never says equilateral. The Reuleaux construction needs an equilateral triangle.",
+        "Segment 10 says 'one side' rests on a corner. The floor and bar contacts are not 'sides', so the wording is unclear. It also never says why the gap is 10: the touching corner is the centre of the arc on the other side.",
+        "Segment 12 says a wheel with corners 'can roll smoothly' if its width is constant. What constant width guarantees is a level plank, because the roller centres still bob. The claim should be narrowed to carrying a plank level.",
+        "Short, first line: 'Wheels with corners must bump' states a false claim as fact. It reads better as the viewer's gut guess ('...right?'), which stays gripping and within 8 words.",
+        "Short, segment 2 gives '10 centimetres' without saying the triangle's side is 10 cm, so the number appears from nowhere.",
+        "Segment 10 (index 10) says the bar touches a corner and the floor touches the arc. That is only true at some angles. At other angles the floor is at the corner and the bar is on the arc. The accurate statement is that one side always touches a corner and the opposite side touches the arc centred on that corner."
+      ],
+      "scenes_not_drawn": [
+        "reuleaux_rollers: draw_arc"
+      ],
+      "yt_long_id": "79iI4eekzn0",
+      "yt_short_id": "Qnh_b5jyryo",
+      "publish_at": "2027-01-02T16:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
@@ -286,6 +320,7 @@
     "statistics 101 for absolute beginners",
     "statistics 2k",
     "statistics and probability",
+    "statistics explained",
     "statistics final exam review",
     "statistics for data science",
     "statistics in psychology",
