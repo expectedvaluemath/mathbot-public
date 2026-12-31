@@ -394,7 +394,8 @@ custom {scene, act, show, title} - ANY OTHER THING, drawn in 3D for this video b
   Describe the real thing doing something, close up: one simple action per act, with a handful of large objects. Never ask it for
   timelines, axes, charts, tallies or rows of tiny dots or labels: the chart visuals below do those, in a segment of their own.
   An act that plays while a question is asked must not show or label the answer; give the answer its own act or visual
-  Next to "params" also give "fallback": {"kind", "params"}, another visual from this catalog, used only if the drawing fails
+  Next to "params" also give "fallback": {"kind", "params"}, another visual from this catalog, used only if the drawing fails;
+  pick one that shows something moving, never text or title
 CHARTS AND TEXT:
 title {text, subtitle}
 text {lines: [up to 4 short lines]}
