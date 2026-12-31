@@ -10,7 +10,7 @@ from .render import LEAD
 from .scenes import FIELDS, FUNCS, FUNCS3, SERIES, SOLIDS, TAYLOR0
 from manim import (DEGREES, DOWN, IN, LEFT, RIGHT, UP, ApplyMatrix, Arrow, ArrowVectorField, Axes, Circle, Create,
                    DashedLine, Dot, Dot3D, FadeIn, FadeOut, Flash, GrowArrow, GrowFromCenter, GrowFromEdge,
-                   LaggedStart, Line, Line3D, MoveAlongPath, NumberPlane, ParametricFunction, Polygon, Prism,
+                   Group, LaggedStart, Line, Line3D, MoveAlongPath, NumberPlane, ParametricFunction, Polygon, Prism,
                    Rectangle, ReplacementTransform, Scene, Surface, SVGMobject, Text, ThreeDAxes, ThreeDScene,
                    ValueTracker, VGroup, VMobject, Write, always_redraw, config, rate_functions, tempconfig)
 
@@ -79,12 +79,15 @@ def s_text(sc, p, b, v, rng):
     for l in lines:
         l.scale_to_fit_width(min(l.width, 8.2 if v else 12.5))
     g = VGroup(*lines).arrange(DOWN, buff=0.45).move_to(UP * 0.6)
-    each = min(0.45, b * 0.6 / len(lines))
+    each = b * 0.8 / len(lines)  # spread over the narration, so the card never just sits there
+    pop = min(0.45, each)
     for i, l in enumerate(lines):
         if i == len(lines) - 1 and len(lines) > 1:
             l.set_color(A)  # punchline gets the accent
-        sc.play(FadeIn(l, shift=UP * 0.3, scale=1.08), run_time=each)
-    return each * len(lines)
+        sc.play(FadeIn(l, shift=UP * 0.3, scale=1.08), run_time=pop)
+        if each - pop > 0.05 and i < len(lines) - 1:
+            sc.wait(each - pop)
+    return each * (len(lines) - 1) + pop
 
 
 def math_tex(tex, color=FG):
@@ -95,6 +98,7 @@ def math_tex(tex, color=FG):
     path = os.path.join(tempfile.mkdtemp(), "eq.svg")
     with matplotlib.rc_context({"svg.fonttype": "path", "mathtext.fontset": "cm"}):
         fig = plt.figure()
+        fig.patch.set_visible(False)  # else Write() draws a box round the formula
         fig.text(0, 0, f"${tex}$", fontsize=40)
         fig.savefig(path, transparent=True, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
@@ -129,9 +133,9 @@ def s_equation(sc, p, b, v, rng):
         sc.play(Write(eq), run_time=min(1.4, b * 0.4))
         sc.play(FadeIn(note, shift=UP * 0.2), run_time=min(0.5, b * 0.2))
         return t + min(1.4, b * 0.4) + min(0.5, b * 0.2)
-    sc.play(Write(eq), run_time=min(1.4, b * 0.5))
-    sc.play(FadeIn(note, shift=UP * 0.2), run_time=min(0.5, b * 0.2))
-    return min(1.4, b * 0.5) + min(0.5, b * 0.2)
+    sc.play(Write(eq), run_time=b * 0.5)
+    sc.play(Write(note) if p.get("note") else FadeIn(note), run_time=b * 0.3)
+    return b * 0.8
 
 
 # imported here because life.py uses the constants above
@@ -182,7 +186,7 @@ def s_birthday(sc, p, b, v, rng):
     half = DashedLine(ax.c2p(0, .5), ax.c2p(maxn, .5), color=MUTED, stroke_opacity=.6)
     intro = min(0.6, b * 0.15)
     sc.play(FadeIn(g), enter(sc, half, FadeIn(half)), run_time=intro)
-    draw = max(0.6, (b - intro) * 0.6)
+    draw = max(0.6, (b - intro) * 0.8)
     sc.play(Create(graph), run_time=draw, rate_func=rate_functions.linear)
     dot = Dot(ax.c2p(hl, pr[hl - 1]), color=FG, radius=0.08)
     lab = T(f"{hl} people → {pr[hl-1]:.1%}", 34, A).next_to(dot, RIGHT + DOWN * 0.3, buff=0.2)
@@ -270,7 +274,7 @@ def s_drop_chance(sc, p, b, v, rng):
         if lab.get_right()[0] > ax.get_right()[0]:
             lab.next_to(dot, DOWN + LEFT * 0.2, buff=0.15)
         marks.append(LaggedStart(GrowFromCenter(dot), FadeIn(lab, shift=UP * 0.15), lag_ratio=0.3))
-    pops = max(0.4, min(1.8, b - intro - draw - 0.1))
+    pops = max(0.4, (b - intro - draw) * 0.8)
     sc.play(LaggedStart(*marks, lag_ratio=0.5), run_time=pops)
     leave(sc, curve)
     return intro + draw + pops
@@ -296,15 +300,15 @@ def s_bar(sc, p, b, v, rng):
     title = T(p.get("title", ""), 34)
     title.scale_to_fit_width(min(title.width, 8.2 if v else 12)).next_to(ax, UP, buff=0.5 if v else 0.2)
     intro = min(0.5, b * 0.15)
-    grow = max(0.5, min(1.4, (b - intro) * 0.6))
+    grow = max(0.5, (b - intro) * 0.6)
     if hero_in(sc):  # the last scene's shapes become the bars
         grow = min(grow, 0.9)
         sc.play(FadeIn(g), FadeIn(names_m), FadeIn(title), enter(sc, bars), run_time=intro + grow)
     else:
         sc.play(FadeIn(g), FadeIn(names_m), FadeIn(title), run_time=intro)
         sc.play(LaggedStart(*[GrowFromEdge(bar, DOWN) for bar in bars], lag_ratio=0.2), run_time=grow)
-    lab = max(0.2, min(0.6, b - intro - grow - 0.1))
-    sc.play(LaggedStart(*[FadeIn(l, shift=UP * 0.15) for l in labs], lag_ratio=0.15), run_time=lab)
+    lab = max(0.2, (b - intro - grow) * 0.7)
+    sc.play(LaggedStart(*[FadeIn(l, shift=UP * 0.15) for l in labs], lag_ratio=0.5), run_time=lab)
     leave(sc, bars)
     return intro + grow + lab
 
@@ -322,9 +326,9 @@ def s_regression(sc, p, b, v, rng):
     lab = T(f"ŷ = {b0:.2f} + {b1:.2f}x    r = {r:.2f}", 30).next_to(ax, UP, buff=0.25)
     intro = min(0.5, b * 0.12)
     sc.play(FadeIn(g), run_time=intro)
-    pts = max(0.5, (b - intro) * 0.5)
+    pts = max(0.5, (b - intro) * 0.6)
     sc.play(LaggedStart(*[GrowFromCenter(d) for d in dots], lag_ratio=0.05), run_time=pts)
-    fit = max(0.3, min(1.2, b - intro - pts - 0.1))
+    fit = max(0.3, (b - intro - pts) * 0.7)
     sc.play(Create(line), FadeIn(lab, shift=UP * 0.15), run_time=fit)
     return intro + pts + fit
 
@@ -401,7 +405,11 @@ def s_calculus(sc, p, b, v, rng):
     t0 = min(0.4, left * 0.15)  # overlay fade-in
     lab_pos = lambda m: m.next_to(ax, UP, buff=0.8)  # below the axes is where captions go
     if mode == "curve" or (mode == "taylor" and name not in TAYLOR0):
-        return used
+        x = ValueTracker(xr[0] + 1e-3)  # a point walks the curve while the voice talks about it
+        sc.add(always_redraw(lambda: Dot(ax.c2p(x.get_value(), f(x.get_value())), color=FG, radius=0.12)),
+               always_redraw(lambda: lab_pos(T(f"x = {x.get_value():.2f}   f(x) = {f(x.get_value()):.2f}", 32))))
+        sc.play(x.animate.set_value(xr[1]), run_time=left, rate_func=rate_functions.ease_in_out_sine)
+        return used + left
     if mode == "taylor":
         d = TAYLOR0[name]
         degs = [k for k in range(1, 14) if d(k) != 0] or [1]
@@ -546,7 +554,7 @@ def s_linear_algebra(sc, p, b, v, rng):
     mode = p.get("mode", "vectors")
     plane, used = la_base(sc, v, b)
     left = max(0.2, b - used)
-    t0 = min(0.6, left * 0.25)
+    t0 = left * 0.6 if mode == "vectors" else min(0.6, left * 0.25)
     vv, ww, M = _vec(p, "v", [2, 1]), _vec(p, "w", [-1, 2]), _mat(p)
     top = lambda m: m.to_edge(UP, buff=V_TOP if v else L_TOP).add_background_rectangle(color=BG, opacity=0.85)
     av, aw = arrow(plane, vv, A), arrow(plane, ww, B)
@@ -977,10 +985,14 @@ def render(segments, durations, out_mp4, fmt="long", fps=30, seed=7, brand="", h
                     self.remove(*[m for m in self.mobjects if m not in fixed])
                     used = s_text(self, {"lines": []}, budget, vertical, rng)
                 rest = end - OUT - self.renderer.time
-                if rest > 0.01:
-                    self.wait(rest)
                 nxt = segments[i + 1: i + 3] + [None, None]
                 keep = keep_graph(self, seg, nxt[0], nxt[1])
+                push = [] if keep or getattr(self, "_3d", False) or getattr(getattr(self, "_backdrop", None), "pose", None) \
+                    else [m for m in self.mobjects if m not in fixed and m.family_members_with_points()]
+                if rest > 0.5 and push:  # finished early: a slow push-in, so the picture never stands still
+                    self.play(Group(*push).animate.scale(1 + min(0.05, 0.015 * rest)), run_time=rest, rate_func=rate_functions.linear)
+                elif rest > 0.01:
+                    self.wait(rest)
                 hero = hero_in(self)
                 if hero is not None and nxt[0] and (nxt[0].get("visual") or {}).get("kind") in FLOWS:
                     keep = keep | {hero}

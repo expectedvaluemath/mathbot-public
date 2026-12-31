@@ -557,26 +557,30 @@ def s_dice(sc, p, b, v, rng):
     spots = [np.array([(i % ncol - (min(ncol, d - i // ncol * ncol) - 1) / 2) * cell, ((rows - 1) / 2 - i // ncol) * cell + (0.3 if v else -0.1), 0])
              for i in range(d)]
     each = dur / rolls
+    roll = min(each * 0.65, 1.2)  # how long one die tumbles
+    settle = max(roll, each * 0.75) if d > 1 else roll  # they go one after another, so a long line doesn't end on a still picture
+
+    def turn(s, i):  # 0..1: how far die i is through this roll
+        t = s - int(min(rolls - 1, s // each)) * each
+        return min(1.0, max(0.0, (t - (settle - roll * 0.85) * i / d) / (roll * 0.85)))
 
     def lift(u):
         return abs(math.cos(u * math.pi * 1.5)) * (1 - u) * cell * 0.9
 
     def state(s):
         r = min(rolls - 1, int(s / each))
-        t = (s - r * each) / min(each * 0.65, 1.2)
         items = []
         for i, q in enumerate(spots):
-            u = min(1, max(0, t * 1.15 - 0.15 * i / d))
+            u = turn(s, i)
             up = lift(u) * min(1, u / 0.12)  # leaves the table instead of starting in the air
             items.append([q[0], q[1], S, int(vals[r, i]), int(vals[r - 1, i] if r else spin[0, i, 0]), ease(u), up])
         return {"items": [[float(x) for x in it] for it in items]}
 
     def draw(s):
         r = min(rolls - 1, int(s / each))
-        t = (s - r * each) / min(each * 0.65, 1.2)
         g = VGroup()
         for i, q in enumerate(spots):
-            u = min(1, max(0, t * 1.15 - 0.15 * i / d))
+            u = turn(s, i)
             val = vals[r, i] if u > 0.8 or (r == 0 and s == 0) else spin[r, i, int(u * 14) % 12]
             die = VGroup(RoundedRectangle(width=S, height=S, corner_radius=S * 0.16, color=FG, stroke_width=2,
                                           fill_color=FG, fill_opacity=1),
@@ -586,7 +590,7 @@ def s_dice(sc, p, b, v, rng):
 
     def hud(s):
         r = min(rolls - 1, int(s / each))
-        landed = s - r * each > min(each * 0.65, 1.2)
+        landed = s - r * each > settle
         done = [int(x.sum()) for x in vals[:r + landed]]
         g = VGroup(top(f"total: {done[-1]}" if landed else f"rolling {d} dice" if d > 1 else "rolling a die", v, A if landed else FG))
         if done and rolls > 1:

@@ -237,6 +237,7 @@ const FRAME = tall ? 16 : 8, DIST = tall ? 30 : 18;
 function wall() {
   begin(2 * Math.atan(FRAME / 2 / DIST) * 180 / Math.PI, [.22, .4, 1.05]);  // at z = 0 one unit here is one unit on screen
   cam.position.set(0, 0, DIST);
+  cam.userData.far = DIST;
   const back = put(S, new THREE.PlaneGeometry(60, 60), std('#0a0f1c', {roughness: .95, envMapIntensity: .1}), 0, 0, -.9);
   back.castShadow = false;
   const key = new THREE.SpotLight('#ffe9cc', tall ? 840 : 430, 0, .62, .8, 1.7);
@@ -426,6 +427,7 @@ function studio(pos, look, fov = 35) {
   begin(fov, [.2, .4, 1.05]);
   cam.position.set(...pos);
   cam.lookAt(...look);
+  cam.userData.far = Math.hypot(...pos.map((x, i) => x - look[i]));
   put(S, new THREE.PlaneGeometry(200, 200), std('#0b101c', {roughness: .9, envMapIntensity: .2}), 0, 0, 0).rotation.x = -Math.PI / 2;
   S.fog = new THREE.Fog('#05070b', 22, 60);
   const key = new THREE.SpotLight('#ffe9cc', 700, 0, .7, .8, 1.7), rim = new THREE.DirectionalLight('#6aa8ff', .8);
@@ -921,7 +923,18 @@ window.setup = (kind, opts) => {
 };
 window.draw = state => {
   paint(state);
+  // the camera drifts a little round what it looks at, so a scene whose action is over doesn't freeze.
+  // Its place is put back afterwards: some scenes set it only once
+  const far = state.sway && cam.userData.far, at0 = cam.position.clone(), to0 = cam.quaternion.clone();
+  if (far) {
+    const pivot = cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(far).add(at0);
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .06 * Math.sin(state.t * .55) / cam.zoom ** 2);
+    cam.position.sub(pivot).applyQuaternion(turn).add(pivot);
+    cam.quaternion.premultiply(turn);
+  }
   composer.render();
+  cam.position.copy(at0);
+  cam.quaternion.copy(to0);
   return R.domElement.toDataURL('image/jpeg', .96).slice(23);
 };
 window.ready = true;

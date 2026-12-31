@@ -142,7 +142,7 @@ class Backdrop:
         if self.origin:
             k = min(1.0, max(0.0, (clock - self.last_cue[0]) / self.last_cue[1]))
             state = glide(self.origin, state, k * k * (3 - 2 * k))
-        return {**state, "t": clock}
+        return {**state, "t": clock, "sway": 1}
 
     def shot(self):
         """The picture for now. The next frames are started early, so every core has one to draw."""

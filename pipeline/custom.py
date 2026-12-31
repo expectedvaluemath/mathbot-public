@@ -54,7 +54,8 @@ Hard rules:
   axes, charts or legends, even if the description hints at one: show the same idea with the objects themselves.
 - Compose tall and wide separately: when tall, stack things or show fewer of them, larger. Don't shrink or crop the wide picture.
 - If the narration asks a question, don't show or label its answer.
-- Acts last 3 to 12 seconds. Something meaningful must move during most of each act, eased, and it must be finished by u = 0.9.
+- Acts last 3 to 12 seconds. Something meaningful must move all the way through each act, eased, and be finished by u = 0.9: spread
+  the action out, never finish early and hold still.
 - Any act can open the video: at u = 0 its main object is already in view, large and recognizable, and it starts to move at once.
   Never begin with an empty place that the subject enters later.
 - Same objects, place and camera style in every act, and an act begins where the one before it in the list ends, so they flow together.
