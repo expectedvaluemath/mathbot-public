@@ -301,6 +301,17 @@
       "yt_long_id": "EAC6BJLRD2A",
       "yt_short_id": "4eXkharjBzI",
       "publish_at": "2027-01-03T16:00:00+00:00"
+    },
+    {
+      "slug": "does-a-stranger-have-your-house-key",
+      "title": "Does a Stranger Have Your House Key?",
+      "short_title": "Does a Stranger Have Your House Key?",
+      "closing": "So somewhere out there, a stranger is carrying your key.",
+      "topic": "How a pin tumbler lock works, and why strangers can share a key",
+      "produced": "2027-01-01T13:15:34.213872+00:00",
+      "note": "made by hand in Blender (samples/lock), Short only; produced is the daily video's time so the daily run still happens",
+      "yt_short_id": "37054XtLKcY",
+      "publish_at": "2027-01-01T23:00:00+00:00"
     }
   ],
   "autocomplete_seen": [

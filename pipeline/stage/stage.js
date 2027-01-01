@@ -65,19 +65,26 @@ function begin(fov, bloom = [.38, .5, .8]) {
 
 // ---------------- glass bridge ----------------
 
+// the channel's character: a cream robot with a screen for a face (the same one as in samples/lock), facing -z
 function person() {
   const g = new THREE.Group(), body = new THREE.Group();
-  const suit = std('#0f8a70', {roughness: .75}), dark = std('#0f5f51', {roughness: .8}), skin = std('#e9bf98');
-  const white = std('#cfcdc6'), hair = std('#241a16', {roughness: .9});
+  const suit = std('#c9bda6', {roughness: .4}), dark = std('#3a3f49', {roughness: .5}), accent = std('#d9631a', {roughness: .4});
+  const black = std('#05060a', {roughness: .15}), lit = std('#000', {emissive: '#8feaff', emissiveIntensity: 1.3});
   g.add(body);
-  put(body, new THREE.CapsuleGeometry(.235, .36, 8, 20), suit, 0, .27, 0).scale.z = .78;
-  for (const s of [-1, 1]) put(body, new THREE.CapsuleGeometry(.018, .42, 4, 8), white, s * .205, .27, .095);
+  put(body, new RoundedBoxGeometry(.46, .66, .34, 6, .15), suit, 0, .27, 0);
+  put(body, new RoundedBoxGeometry(.14, .14, .04, 4, .02), accent, 0, .38, -.165);
   const head = new THREE.Group();
   head.position.y = .74;
   body.add(head);
-  put(head, new THREE.SphereGeometry(.205, 28, 20), skin, 0, .1, 0);
-  put(head, new THREE.SphereGeometry(.222, 28, 20, 0, Math.PI * 2, 0, Math.PI * .62), hair, 0, .115, .018).rotation.x = .42;
-  put(head, new THREE.CylinderGeometry(.08, .09, .14, 14), skin, 0, -.09, 0);
+  put(head, new THREE.CylinderGeometry(.06, .07, .12, 14), dark, 0, -.1, 0);
+  put(head, new RoundedBoxGeometry(.5, .38, .36, 6, .11), suit, 0, .12, 0);
+  put(head, new RoundedBoxGeometry(.4, .27, .06, 5, .03), black, 0, .12, -.165);
+  for (const s of [-1, 1]) {
+    put(head, new THREE.CapsuleGeometry(.03, .045, 6, 12), lit, s * .085, .14, -.19);
+    put(head, new RoundedBoxGeometry(.05, .14, .14, 4, .025), accent, s * .26, .12, 0);
+  }
+  put(head, new THREE.CylinderGeometry(.01, .01, .12, 8), dark, 0, .36, 0);
+  put(head, new THREE.SphereGeometry(.038, 16, 12), accent, 0, .43, 0);
   const limb = (x, y, r, l, mat, endGeo, endMat, endZ) => {
     const a = new THREE.Group(), b = new THREE.Group();
     a.position.set(x, y, 0);
@@ -90,8 +97,8 @@ function person() {
     return [a, b];
   };
   const hand = new THREE.SphereGeometry(.068, 14, 10), shoe = new RoundedBoxGeometry(.15, .1, .28, 3, .045);
-  const arms = [-1, 1].map(s => limb(s * .285, .47, .07, .2, suit, hand, skin, 0));
-  const legs = [-1, 1].map(s => limb(s * .115, -.02, .098, .27, dark, shoe, white, -.05));
+  const arms = [-1, 1].map(s => limb(s * .285, .47, .055, .22, dark, hand, accent, 0));
+  const legs = [-1, 1].map(s => limb(s * .115, -.02, .085, .28, dark, shoe, accent, -.05));
   return {g, body, head, arms, legs};
 }
 
@@ -279,8 +286,9 @@ function crowd({icon, n}) {
     part(new THREE.CapsuleGeometry(.21, .16, 6, 16), mat(), 0, -.05, 0);
     part(legs, mat(), -.085, -.36, 0);
     part(legs, mat(), .085, -.36, 0);
-    part(new THREE.SphereGeometry(.155, 20, 16), plain('#e9bf98'), 0, .33, 0);
-    part(new THREE.SphereGeometry(.166, 20, 12, 0, 6.3, 0, 1.45), plain('#241a16'), 0, .345, -.015);
+    part(new RoundedBoxGeometry(.4, .3, .28, 4, .09), plain('#c9bda6'), 0, .34, 0);
+    part(new RoundedBoxGeometry(.32, .21, .06, 3, .03), plain('#05060a'), 0, .34, .125);
+    for (const x of [-.07, .07]) part(new THREE.CapsuleGeometry(.024, .035, 4, 8), plain('#bdf3ff'), x, .355, .15);
   }
   paint = st => {
     back.position.z = -.35 * Math.min(...st.items.map(q => q[2]));
@@ -736,7 +744,7 @@ function hill({n, half, heights, blindfold}) {
   S.add(sun, rim, new THREE.HemisphereLight('#8fb0e8', '#1a2a18', .7));
   const P = person();
   P.g.scale.setScalar(.62);
-  if (blindfold) put(P.head, new THREE.CylinderGeometry(.228, .228, .09, 28, 1, true), std('#e8e6e3', {side: 2}), 0, .11, 0);
+  if (blindfold) put(P.head, new RoundedBoxGeometry(.54, .1, .47, 3, .03), std('#e8e6e3'), 0, .14, 0);
   S.add(P.g);
   const arrowMat = c => new THREE.MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: .7});
   const arrows = [...Array(24)].map(() => {
