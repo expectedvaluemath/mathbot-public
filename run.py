@@ -139,6 +139,22 @@ def make_videos(script, workdir, silent=False):
     return results
 
 
+def listen_to(files, script):
+    """What Gemini hears going wrong in each video. Advice only: it never stops a video."""
+    if not os.environ.get("GEMINI_API_KEY"):
+        return {}
+    from pipeline import listen
+    heard = {}
+    for fmt, segs in (("long", script["segments"]), ("vertical", script["short"]["segments"])):
+        try:
+            heard[fmt] = listen.check(files[fmt], "\n".join(s["narration"] for s in segs))
+            for p in heard[fmt]:
+                print(f"::warning::{fmt} video sounds wrong at {p['second']} s ({p['severity']}): {p['what']}")
+        except Exception as e:
+            print(f"Gemini could not listen to the {fmt} video:", e)
+    return heard
+
+
 def publish_due(state):
     from pipeline import instagram, youtube
     for v in state["videos"]:
@@ -197,6 +213,7 @@ def produce(state, upload=True):
     json.dump(script, open(os.path.join(work, "script.json"), "w"), indent=2)
     open(os.path.join(work, "trends.txt"), "w").write(trend)
     files = make_videos(script, work)
+    heard = listen_to(files, script)
     yaml.safe_dump(topics, open(TOPICS_PATH, "w"), allow_unicode=True)
 
     entry = {"slug": slug, "title": script["title"], "short_title": script["short"]["title"],
@@ -204,7 +221,7 @@ def produce(state, upload=True):
              "closing": script["short"]["segments"][-1]["narration"],
              "thumb": script.get("thumb_object"),
              "still_stretches": {f: files.get(f + "_stills", []) for f in ("long", "vertical")},
-             "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "scenes_not_drawn": missing}
+             "topic": topic, "early_trend": bool(hot), "produced": now().isoformat(), "fact_check_issues": issues, "heard": heard, "scenes_not_drawn": missing}
     if upload:
         from pipeline import youtube
         # a saved script was already reviewed as a test render, so it takes the next slot
