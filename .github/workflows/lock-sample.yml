@@ -34,7 +34,7 @@ jobs:
       - run: |
           test "$(ls frames | wc -l)" = 1145
           sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-          mkdir out && ffmpeg -v error -framerate 30 -i frames/%05d.jpg -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p out/lock-silent.mp4
+          mkdir out && ffmpeg -v error -framerate 30 -i frames/%05d.jpg -c:v libx264 -preset slow -crf 15 -maxrate 17M -bufsize 34M -pix_fmt yuv420p out/lock-silent.mp4
           git config user.name mathbot && git config user.email mathbot@users.noreply.github.com
           git checkout --orphan test-output-${{ github.run_id }} && git rm -rfq --cached . && git add -f out/lock-silent.mp4
           git commit -qm "lock sample, silent" && git push origin HEAD
