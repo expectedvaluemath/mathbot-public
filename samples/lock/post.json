@@ -1,0 +1,15 @@
+{
+ "title": "Does a Stranger Have Your House Key?",
+ "when": "2027-01-01T23:00:00+00:00",
+ "text": "Inside a pin tumbler lock: why one pin is easy to beat, why five pins make 7,776 different keys, and why strangers can still end up with the same one.\n\nThe maths: with six possible heights per pin, five pins give 6 x 6 x 6 x 6 x 6 = 7,776 keys. Spread evenly over a million doors, that is about 129 doors for every key. Real locks vary in how many pins and heights they use, so this is a simplified lock.\n\nAnimated in 3D with Blender. Narration voiced with AI.\n\n#math #howitworks #locks",
+ "tags": [
+  "how locks work",
+  "pin tumbler lock",
+  "how it works",
+  "math",
+  "probability",
+  "combinations",
+  "3d animation",
+  "keys"
+ ]
+}
