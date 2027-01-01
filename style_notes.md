@@ -3,6 +3,15 @@
 Updated automatically each week from what is working for the top math and science channels
 (styles and techniques only; never copy anyone's titles, artwork or footage). The scriptwriter reads this file.
 
+## 2027-01-01 What earns subscribers and views (our Studio numbers, and the closest small channel)
+- All 5 subscribers our Shorts have gained came from one Short, "The One Trick Behind Calculus" (1,019 views). "5 heads in a
+  row" got as many views and none. One video is a hint, not proof: when a topic has a well-known idea behind it
+  (slopes, limits, averages, sampling), name that idea in plain words in the Short once the answer is settled,
+  so the viewer leaves having learned something. The hook stays the everyday question.
+- Break Even Math (9,730 subs) got 1.9M views from 47 Shorts in 52 days, about one a day, nearly all "why does this ordinary
+  object do that" ("Why Push Pins Almost Never Land Point Up", "Why spraycan rattles"), its top nine 30-44 s. Prefer
+  a physical object people have held over an abstract game of chance whenever the topic allows.
+
 ## 2026-12-29 Titles (top 15 Shorts and 12 long videos of the last 30 days vs ours, read as a viewer would)
 - A stranger must know what the video is about from the title alone. The winners name a real, familiar thing:
   "A Reuleaux Triangle Robot Vacuum", "How Many Suns to End Night?", "These TikTok debaters are wrong about
