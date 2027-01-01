@@ -22,7 +22,7 @@ jobs:
         run: |
           git fetch -q --depth 1 origin test-output-53155367739
           git show FETCH_HEAD:vertical.mp4 > short.mp4
-          test "$(git hash-object short.mp4)" = fa2a336293fae4717aaf6a19a555bcf13389a01e
+          test "$(git hash-object short.mp4)" = 041a9ff0cf4c49634a0feb3cbea888f5c4d27a3b
           python - <<'PY'
           import json
           from pipeline import youtube
