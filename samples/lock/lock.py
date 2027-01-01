@@ -39,7 +39,7 @@ def wood():
 M=dict(
  steel=mat('steel',(.50,.53,.58),.32,.9), cutf=mat('cutface',(.60,.63,.67),.55,.35), brass=mat('brass',(.86,.56,.17),.28,.95), brassf=mat('brassface',(.90,.62,.22),.5,.4),
  key=mat('key',(.80,.82,.86),.25,.95), gold=mat('gold',(1,.55,.08),.25,.8), pin=mat('pin',(.95,.17,.06),.3,.1,coat=.5), drv=mat('drv',(.06,.28,.80),.3,.1,coat=.5),
- spring=mat('spring',(.7,.72,.75),.25,1), line=mat('line',(.15,1,.35),.5,emit=2.2), red=mat('redline',(1,.08,.04),.5,emit=2.2),
+ spring=mat('spring',(.7,.72,.75),.25,1), line=mat('line',(.15,1,.35),.5,emit=1.1), red=mat('redline',(1,.08,.04),.5,emit=1.1),
  wall=mat('wall',(.80,.72,.60),.9), wood=wood(), cream=mat('cream',(.86,.80,.70),.35,coat=.4), orange=mat('orange',(.95,.33,.04),.35,coat=.4),
  black=mat('black',(.012,.014,.02),.12,coat=.6), grey=mat('grey',(.10,.11,.13),.45), eye=mat('eye',(.35,.95,1),.5,emit=4), teal=mat('teal',(.05,.42,.40),.35,coat=.4),
  dark=mat('dark',(.09,.10,.14),.5), cloth=mat('cloth',(.03,.03,.04),.95,bump=(60,.4)), door=mat('door',(.10,.24,.38),.45,coat=.2), doorw=mat('doorw',(.85,.80,.72),.5), navy=mat('navy',(.03,.09,.16),.6), hot=mat('hot',(1,.30,.02),.4,emit=1.3), floor=mat('floor',(.72,.64,.53),.8))
@@ -102,14 +102,14 @@ class Lock:
     def __init__(s,n,name):
         s.n=n; s.root=empty(name); s.plug=empty(name+'plug',s.root); s.units=[]; s.pu=[]; s.bp=[]; s.dp=[]; s.sp=[]; s.lines=[]
         for i in range(n+1):                                  # unit n = the right end cap
-            x0=(0 if i==0 else px(i)-P/2); x1=px(i)+P/2 if i<n else x0+.22
+            x0=(0 if i==0 else px(i)-P/2); x1=px(i)+P/2 if i<n else x0+.45
             g=empty(f'{name}u{i}',s.root); s.units.append(g); pg=empty(f'{name}p{i}',s.plug); s.pu.append(pg)
             s.housing(x0,x1,px(i) if i<n else None,g); s.plugpart(x0,x1,px(i) if i<n else None,pg,i==0)
             if i==n: break
             s.sp.append(tube(f'{name}s{i}',M['spring'],.028,g))
             s.dp.append(lathe([(PR-.03,0),(PR,.03),(PR,.57),(PR-.03,.6)],M['drv'],parent=g))
             s.bp.append(None); l=box(px(i)-.335,px(i)+.335,-.06,-.03,R-.028,R+.028,M['line'],parent=g); s.lines.append(l)
-        s.base=box(-.25,X0+P*(n-.5)+.5,-.35,1.55,-1.5,-1.28,M['dark'],.05,s.root)
+        s.base=box(-.25,X0+P*(n-.5)+.72,-.35,1.55,-1.5,-1.28,M['dark'],.05,s.root)
     def housing(s,x0,x1,pin,g):
         # section outline in (x,z) at y=0 is handled by booleans: block minus bore minus pin chamber
         o=box(x0,x1,0,1.25,-1.28,2.5,[M['cutf'],M['steel']],parent=g,name='hous')
@@ -156,11 +156,11 @@ class Lock:
             s.units[i].location.x=dx; s.pu[i].location.x=dx
 def profile(depths,x):
     """height of the key's top edge at x (key fully in)"""
-    n=len(depths); tip=X0+P*(n-1)+.42; h=TOP
+    n=len(depths); tip=X0+P*(n-1)+.75; h=TOP
     for i,d in enumerate(depths): h=min(h,surf(d)+max(0,abs(x-px(i))-.10)*1.7)
     return min(h,-.58+(tip-x)*1.5) if x<tip else None
 def key(depths,m,name='key',bow=True):
-    n=len(depths); tip=X0+P*(n-1)+.42; g=empty(name)
+    n=len(depths); tip=X0+P*(n-1)+.75; g=empty(name)
     xs=sorted(set([-.45]+list(np.arange(-.4,tip-.001,.035))+[tip-.001])); T=.075
     v=[];f=[]
     for x in xs:
@@ -317,6 +317,7 @@ W=lambda i,k:SEG[i]['words'][k]
 ADD=[(T0[3],W(3,3)+1.05),(T0[4]-.03,W(4,4)-.2),(W(4,5)-.15,W(4,7)-.15),(T0[5]-.03,W(5,4)-.25)]   # when each extra pin is shown
 KEYS=[K1bad,K1,*K6,K5,K5bad,K5b,K5c]
 def world(t):
+    resetlights()
     for o in KEYS+[L1.root,L5.root]: vis(o,False)
     for r in(EV,BU,ST): r.show(False)
     for o in(KW,back_,RACK): o.hide_render=True
@@ -340,18 +341,18 @@ def s_open(t,blink):
     vis(L1.root,True); EV.show(True)
     a,b=T0[1],W(1,5)                                            # swap the key between these
     swap=W(1,7)-.55; wig=math.sin(t*26)*.05*(1-ramp(t,1.5,2.3))*(.5+.5*math.sin(t*5))
-    spin=ramp(t,W(1,13)-.05,W(1,13)+.55)*pi/2
+    spin=ramp(t,W(1,17)-.05,W(1,17)+.55)*pi/2
     if t<swap-.25:
         vis(K1bad,True); out=ramp(t,a+.05,a+.75)*3.2; K1bad.location=(-out,-.0,0); K1bad.rotation_euler=(wig,0,0)
         kz=profile([0],px(0)+out); turn=wig; kx=-out
     else:
-        vis(K1,True); in_=1-ramp(t,swap,W(1,12)-.05); out=in_*3.2; K1.location=(-out,0,0); K1.rotation_euler=(spin,0,0); kz=profile(GOOD1,px(0)+out); turn=spin; kx=-out
+        vis(K1,True); in_=1-ramp(t,swap,W(1,14)-.05); out=in_*3.2; K1.location=(-out,0,0); K1.rotation_euler=(spin,0,0); kz=profile(GOOD1,px(0)+out); turn=spin; kx=-out
     L1.pose([kz],turn); K1bad.scale=K1.scale=(1,1,1)
-    g=grip(kx); glad=ramp(t,W(1,12),W(1,13)+.2); sad=1-ramp(t,a,a+.5)
+    g=grip(kx); glad=ramp(t,W(1,14),W(1,17)+.2); sad=1-ramp(t,a,a+.5)
     hx=-.2+.1*math.sin(t*1.3)
     hl=(kx-1.68,-.30,-.15)
     EV.pose((.75,3.3,3.55),(-.25-.15*math.sin(t*1.7),-.55),.06*math.sin(t*2)+wig*.8,lerp(-.8,1,glad) if t>a else -.8,(hl,(3.1,1.4,lerp(-1.0,1.6,glad))),((-.5,pi/2,-.3),(0,.3,0)),blink,wide=glad*.5,bob=.12*abs(math.sin(t*9))*glad)
-    close=ramp(t,W(1,1),W(1,4)); far=ramp(t,W(1,12)-.1,W(1,13)+.5)
+    close=ramp(t,W(1,1),W(1,4)); far=ramp(t,W(1,14)-.1,W(1,17)+.5)
     z=lerp(lerp(7.9,6.5,ease(t/2.6)),5.0,close); z=lerp(z,8.3,far); c=mix((.0,0,1.35),(.45,0,.75),close); c=mix(c,(.15,0,1.5),far)
     shoot(c,z,(lerp(.16,-.05,ease(t/6)),.13))
 def s_burglar(t,blink):
@@ -375,7 +376,7 @@ def s_burglar(t,blink):
     w=ramp(t,done,done+.35); hp=K6[cur].location if cur is not None else Vector((-.9,-2,-1)); gp=Vector((-1.6*max(0,1+K6[cur].rotation_euler.y/(pi/2)),-.3,-.15)) if cur is not None else None; ht=hp+gp if cur is not None else Vector((-1.9,-1.2,-.7))
     BU.pose((.75,3.3,3.55),(lerp(-.1,-.3,clamp(t-go)),-.5),.10*math.sin(t*5)*(1-w),lerp(.1,1,w),((ht.x,ht.y,ht.z) if w<=0 else tuple(ht.lerp(Vector((-1.6,1.2,2.3)),w)),(3.0,1.0,lerp(-.6,2.4,w))),((-.5,pi/2*(1-w),0),(0,.3*w,0)),blink,wide=w*.4,bob=.15*abs(math.sin(t*10))*w)
     shoot((.45,0,1.0),lerp(9.8,9.2,ramp(t,s,done)),(lerp(-.10,.10,(t-s)/4.6),.20))
-SL=lambda t,t0:3.5*(1-back((t-t0)/.5))if t>t0 else 9
+SL=lambda t,t0:3.5*(1-clamp((t-t0)/.42))**3 if t>t0 else 9
 def s_add(t,blink,k,s):
     """pin number k+1 slides on"""
     EV.show(True); vis(L5.root,True); t1=W(3,3)-.25 if k==1 else s+.04; g=ramp(t,t1+.35,t1+.6)
@@ -391,7 +392,7 @@ def grow(times,t):
         L5.units[i].location.x=L5.pu[i].location.x=dx
     last=max([0]+[i for i in range(1,k+1) if t>times[i-1]]); cap=-P*(4-last)+(0 if last==0 else max(0,SL(t,times[last-1])))
     L5.units[5].location.x=L5.pu[5].location.x=cap
-    L5.base.scale.x=(X0+P*(4.5)+.5+cap)/(X0+P*4.5+.5)
+    L5.base.scale.x=(X0+P*4.5+.72+cap)/(X0+P*4.5+.72)
 def s_wall(t):
     """the keys: 36, 216, 1,296, 7,776"""
     KW.hide_render=back_.hide_render=False
@@ -415,12 +416,12 @@ def s_jam(t,blink):
     """all five pins: one is off the line, so the plug won't turn"""
     resetlights(); EV.show(True); vis(L5.root,True); vis(K5bad,True); s=T0[6]
     L5.base.scale.x=1; L5.pose([None]*5); [setattr(u.location,'x',0) for u in L5.units+L5.pu]
-    out=(1-ramp(t,s-.3,s+.75))*4.6; K5bad.location=(-out,0,0); tip=X0+P*4+.42
+    out=(1-ramp(t,s-.3,s+.75))*4.6; K5bad.location=(-out,0,0); tip=X0+P*4+.75
     kz=[None if px(i)+out>=tip else profile(BAD5,px(i)+out) for i in range(5)]
     j=ramp(t,W(6,4),W(6,5)); wig=math.sin(t*24)*.045*j*(1-ramp(t,W(6,11),W(6,11)+.3)); K5bad.rotation_euler=(wig,0,0); L5.pose(kz,wig)
     for i in range(5): L5.lines[i].hide_render=out>.15
     EV.pose((1.6,3.3,3.9),(lerp(-.3,.15,j),-.55),wig*1.2,lerp(.2,-1,j),((-out-1.68,-.3,-.15),(4.9,1.2,lerp(-1,.3,j))),((-.5,pi/2,-.3),(0,.4,0)),blink)
-    z=ramp(t,W(6,4)-.1,W(6,6)); shoot(mix((1.35,0,1.2),(px(2)-.1,0,.95),z*.9),lerp(12.0,6.0,z),(lerp(-.10,.06,(t-s)/3.6),.13))
+    z=ramp(t,W(6,4)-.1,W(6,6)); shoot(mix((1.35,0,1.2),(px(2)+.02,0,.95),z),lerp(12.0,7.4,z),(lerp(-.10,.06,(t-s)/3.6),.13))
 def s_doors(t):
     vis(DO,True); DSUN.hide_render=False
     for o in(bench,wall,*SETL): o.hide_render=True
@@ -445,6 +446,8 @@ r=sc.render; r.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.use_denoising=Tru
 c.use_adaptive_sampling=False; c.use_light_tree=False; c.max_bounces=4; c.diffuse_bounces=2; c.glossy_bounces=3; c.transmission_bounces=0; c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=3
 r.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.05
 r.image_settings.file_format='JPEG'; r.image_settings.quality=95
+for d_ in range(6): assert abs(profile([d_],px(0))-surf(d_))<1e-9
+assert [abs(profile(BAD5,px(i))+blen(GOOD5[i])-R)<1e-9 for i in range(5)]==[True,True,False,True,True]
 if __name__=='__main__':
     import time
     out=sys.argv[1]; args=sys.argv[2:]; W_,H_,N_=720,1280,10
@@ -452,6 +455,7 @@ if __name__=='__main__':
     else:
         a,b,st=map(int,args[:3]); W_,H_,N_=map(int,args[3:6]) if len(args)>3 else (W_,H_,N_); ts=[(f'{i:05d}',i/30) for i in range(a,b,st)]
     r.resolution_x,r.resolution_y=W_,H_; c.samples=N_; os.makedirs(out,exist_ok=True)
+    if 'LOCKONLY' in os.environ: ts=[(n,t) for n,t in ts if not T0[7]<=t<T0[8] and not (W(3,3)+1.05<=t<T0[6] and not any(a<=t<b for a,b in ADD))]; print('F count',len(ts))
     for nm,t in ts:
         f=f'{out}/{nm}.jpg'
         if os.path.exists(f) and 'still' not in sys.argv: continue

@@ -6,6 +6,7 @@ on:
     paths: [samples/lock/**, .github/workflows/lock-sample.yml]
 permissions:
   contents: write
+  actions: read
 jobs:
   frames:
     runs-on: ubuntu-latest
@@ -21,7 +22,7 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
           pip install -q bpy==5.3.1 numpy
-          python samples/lock/lock.py frames ${{ matrix.k }} 1145 18 1080 1920 12 | grep -E "^F|rror"
+          LOCKONLY=1 python samples/lock/lock.py frames ${{ matrix.k }} 1145 18 1080 1920 12 | grep -E "^F|rror"
       - uses: actions/upload-artifact@v4
         with: {name: "frames-${{ matrix.k }}", path: frames, retention-days: 3}
   join:
@@ -29,8 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4  # the key wall and the doors did not change: reuse their frames
+        with: {path: frames, merge-multiple: true, pattern: 'frames-*', run-id: 53158039269, github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
-        with: {path: frames, merge-multiple: true}
+        with: {path: new, merge-multiple: true, pattern: 'frames-*'}
+      - run: ls new | wc -l && cp new/* frames/
       - run: |
           test "$(ls frames | wc -l)" = 1145
           sudo apt-get update -q && sudo apt-get install -yq ffmpeg
