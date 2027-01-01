@@ -14,7 +14,7 @@ METAL=[(1,1,38),(2.31,.7,55),(3.87,.5,70),(6.1,.3,90)]
 def clack(hz=900,g=1): x=sfx._ring(SR,.16,hz*rng.uniform(.95,1.05),METAL); x[:60]+=rng.uniform(-.6,.6,60); return x/abs(x).max()*.2*g
 def slide(sec): x=sfx._air(rng,SR,sec,1500,3200,1.1); return x/abs(x).max()*.05
 def turn(t): put(t,slide(.45)); put(t+.5,clack(420,1.4))
-for k in range(9): put(.05+k*.24,clack(620,.45))                       # rattling
+for k in range(9): put(.05+k*.24,clack(620,.25))                       # rattling
 put(seg[1]['t0']+.05,slide(.6)); put(W(1,7)-.5,slide(.9)); put(W(1,14)-.1,clack(1300)); turn(W(1,17))
 go,done=W(2,9),W(2,15); d=(done-go)/6
 for k in range(6): put(W(2,3)+.12*k,S('pop'),.5); put(go+d*(k+.28),clack(700 if k<5 else 1300,.8))
@@ -25,22 +25,22 @@ def shower(t,span,n):                                                   # keys l
 shower(W(3,6)-.35,.55,20); shower(W(4,4)-.2,.7,40); shower(W(4,7)-.15,.9,70); shower(W(5,4)-.25,1.5,160)
 put(W(5,5)+.15,S('whoosh_up')); put(seg[6]['t0']-.3,S('bell'),.8)
 put(seg[6]['t0']-.1,slide(.8)); put(W(6,2)+.3,clack(900))
-for k in range(8): put(W(6,5)+k*.2,clack(560,.5))
+for k in range(8): put(W(6,5)+k*.2,clack(560,.28))
 put(W(6,5),S('thump'),1.3); put(seg[7]['t0'],S('whoosh_down'))
 for k,n in enumerate((69,73,76)): put(W(7,9)+.35*k,sfx._ring(SR,.6,sfx._hz(n)*1.5,sfx.BELL)*.09)
 for k in range(5): put(W(8,3)+.2*k,sfx._ring(SR,.1,210,sfx.WOOD)*.12)
 put(W(8,8),sfx._ring(SR,.9,sfx._hz(70),sfx.BELL)*.10); put(W(8,8)+.14,sfx._ring(SR,.9,sfx._hz(64),sfx.BELL)*.10)
-# music: plucked strings and a soft bass, sneaky and light, 112 bpm
-m=np.zeros(N+SR*2); beat=60/112; ch=[(45,[57,60,64]),(50,[57,62,65]),(40,[56,59,62]),(45,[57,60,64])]; i=0
-while i*beat/2<END-.6:
-    b,c=ch[(i//8)%4]; t=int(i*beat/2*SR); s=i%8
-    def add(x,g,a=t): m[a:a+len(x)]+=x[:len(m)-a]*g
-    if s in(0,3,6): add(sfx._pluck(rng,SR,sfx._hz(b),.5),.55)
-    if s in(1,2,4,5,7) and (s!=5 or i%16<8): add(sfx._pluck(rng,SR,sfx._hz(c[(s*2+i//8)%3]+(12 if s in(2,7) else 0)),.35),.30)
-    if s%2: h=rng.standard_normal(1400)*np.exp(-np.arange(1400)/260); add(np.diff(h,prepend=0),.03)
-    i+=1
+# music: slow, soft electric-piano chords, no plucking, no beat (the first version was busy and annoyed the user)
+m=np.zeros(N+SR*8); bar=4.0; CH=[(41,[57,60,64,67]),(43,[55,59,62,64]),(40,[55,59,62,67]),(45,[55,60,64,67])]
+def soft(note,sec,g,at):
+    t=np.arange(int(sec*SR))/SR; f=sfx._hz(note); e=np.minimum(1,t/.12)*np.exp(-t*.55)*np.clip((sec-t)/1.2,0,1)
+    x=sum(np.sin(2*np.pi*f*(1+d)*t)+.18*np.sin(4*np.pi*f*(1+d)*t)*np.exp(-t*2) for d in(-.0009,.0009))*e*g; i=int(at*SR); m[i:i+len(x)]+=x
+for k in range(int(END//bar)+1):
+    b,c=CH[k%4]; soft(b,5.2,.55,k*bar)
+    for j,n in enumerate(c): soft(n,5.2,.26,k*bar+.05*j)
+    soft(c[(k*3)%4]+12,3.5,.13,k*bar+2)
 m=m[:N]/abs(m).max(); fx=fx[:N]
-env=np.convolve(abs(v)>.02,np.ones(4410)/4410,'same'); m*=np.where(True,.20-.09*np.clip(env*1.5,0,1),0)
+env=np.convolve(abs(v)>.02,np.ones(4410)/4410,'same'); m*=np.where(True,.15-.05*np.clip(env*1.5,0,1),0)
 out=v*.8+m+fx*.9; fade=int(.25*SR); out[-fade:]*=np.linspace(1,0,fade); out/=max(1,abs(out).max()/.98); sf.write('w/mix.wav',out,SR)
 L=["[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
 "Style: Cap,Inter,74,&H00FFFFFF,&H00FFFFFF,&H00181410,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,390,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"]
