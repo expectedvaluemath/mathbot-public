@@ -3,6 +3,16 @@
 Updated automatically each week from what is working for the top math and science channels
 (styles and techniques only; never copy anyone's titles, artwork or footage). The scriptwriter reads this file.
 
+## 2027-01-01 The channel's own style (the owner's choice, after the door lock Short: it comes before the notes below)
+- Explain an everyday thing by showing how it works: a real object people own, opened up so they see what moves inside.
+  The maths is what makes the object work, never the starting point.
+- Tell it as a chain: something fails, the fix works, the fix causes the next problem. Lock example: one pin blocks the
+  lock; the right key lifts it; a burglar just tries six keys; so add pins, 36, 216, 7,776 keys; but on a million doors,
+  strangers share your key. End on the twist that touches the viewer's own life.
+- The channel's character is a cream robot with a screen for a face. Anyone in a scene is this robot or one like it, in
+  another colour. Never describe it or give it a name in the narration.
+- One idea per line, about 8-16 words, each matched to one clear movement on screen. Plain words, no formulas in Shorts.
+
 ## 2027-01-01 What earns subscribers and views (our Studio numbers, and the closest small channel)
 - All 5 subscribers our Shorts have gained came from one Short, "The One Trick Behind Calculus" (1,019 views). "5 heads in a
   row" got as many views and none. One video is a hint, not proof: when a topic has a well-known idea behind it
