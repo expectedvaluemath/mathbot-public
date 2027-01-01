@@ -271,10 +271,10 @@
       "title": "Why Can't Anyone Measure a Coastline?",
       "short_title": "Can a Smaller Ruler Make a Coast Longer?",
       "opening": {
-        "kind": "mishap",
-        "line": "Two surveyors measured this coast and disagree. One used 100-meter rods."
+        "kind": null,
+        "line": "How long is this coast? With a 200 kilometer ruler, it's 800."
       },
-      "closing": "That's a fractal: the same wiggles at every scale, so a coast has no length until you pick a ruler. What else gets longer the closer you measure it?",
+      "closing": "So which ruler would you trust?",
       "thumb": null,
       "still_stretches": {
         "long": [],
@@ -299,7 +299,7 @@
         "coastline: zoom_in"
       ],
       "yt_long_id": "EAC6BJLRD2A",
-      "yt_short_id": "4eXkharjBzI",
+      "yt_short_id": "ts03exoMJJ8",
       "publish_at": "2027-01-03T16:00:00+00:00"
     },
     {
