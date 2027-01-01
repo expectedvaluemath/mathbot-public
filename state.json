@@ -265,6 +265,42 @@
       "yt_long_id": "79iI4eekzn0",
       "yt_short_id": "Qnh_b5jyryo",
       "publish_at": "2027-01-02T16:00:00+00:00"
+    },
+    {
+      "slug": "why-can-t-anyone-measure-a-coastline",
+      "title": "Why Can't Anyone Measure a Coastline?",
+      "short_title": "Can a Smaller Ruler Make a Coast Longer?",
+      "opening": {
+        "kind": "mishap",
+        "line": "Two surveyors measured this coast and disagree. One used 100-meter rods."
+      },
+      "closing": "That's a fractal: the same wiggles at every scale, so a coast has no length until you pick a ruler. What else gets longer the closer you measure it?",
+      "thumb": null,
+      "still_stretches": {
+        "long": [],
+        "vertical": []
+      },
+      "topic": "How Long Is a Coastline? The Closer You Measure, the Longer It Gets",
+      "early_trend": true,
+      "produced": "2027-01-01T13:15:34.213872+00:00",
+      "fact_check_issues": [
+        "The maths checks out: 1, 4/3, 16/9, 64/27 and 256/81 give 1, 1.33, 1.78, 2.37 and 3.16. D = ln4/ln3 \u2248 1.26 is correct, and the equation L_n = (4/3)^n matches the bar values.",
+        "The 'small_ruler' act shows about 40 one-metre sticks on the same coast where 8 hundred-metre rods were laid. Eight rods cover about 800 m, and 40 sticks cover only 40 m, so the visual contradicts the 'same coast, same stretch' comparison. The act should say the sticks follow the first stretch of shore, with no fixed count. This act appears in segments 1 and 3 and in the short's segment 1.",
+        "The short's hook 'Whose coast total is longer?' has no setup. A viewer who sees only the first frame (one set of rods, no sound) does not know there are two rulers. It needs to name the two rulers.",
+        "The thumbnail is set on segment 1, whose visual is a sine-curve chart (a fallback stand-in), not the coastline the title is about. It belongs on segment 0, which shows the rods on the coast.",
+        "Several narrations talk about a coast, sticks and bays while the screen shows a sine-curve derivative or slope graph (long segments 1, 3, 4, 9 and short segments 1, 2). They need wording that ties them to what is on screen.",
+        "Long segment 9 says 'the number keeps climbing' over an unrelated sine slope graph. The bar of the built coast's measured lengths fits, and the narration should say it is the built coast.",
+        "Spain and Portugal share a border, not a coast, and 'the ruler size is the reason' states the cause too firmly. The claim should be softened.",
+        "The maths checks out: 1, 1.33, 1.78, 2.37, 3.16 are (4/3)^n, and D = ln4/ln3 \u2248 1.26.",
+        "The final questions and the short's hook are acceptable."
+      ],
+      "scenes_not_drawn": [
+        "coastline: small_ruler",
+        "coastline: zoom_in"
+      ],
+      "yt_long_id": "EAC6BJLRD2A",
+      "yt_short_id": "4eXkharjBzI",
+      "publish_at": "2027-01-03T16:00:00+00:00"
     }
   ],
   "autocomplete_seen": [
