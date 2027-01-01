@@ -1,7 +1,14 @@
 name: sample render
-# Draws the Blender Short in samples/lock on 18 free runners at once (20-40 min), then pushes the silent video to a
-# test-output branch. samples/lock/mix.py adds voice, music and captions; post.py uploaded it. Start it by hand.
-on: workflow_dispatch
+# Draws the Blender Short samples/NAME/NAME.py on 18 free runners at once (20-40 min), then pushes the silent video to a
+# test-output branch. samples/NAME/mix.py adds voice, music and captions. Start it by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      name: {description: folder in samples, required: true}
+      frames: {description: number of frames (30 a second), required: true}
+env:
+  NAME: ${{ inputs.name }}
+  FRAMES: ${{ inputs.frames }}
 permissions:
   contents: write
 jobs:
@@ -19,7 +26,7 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
           pip install -q bpy==5.3.1 numpy
-          python samples/lock/lock.py frames ${{ matrix.k }} 1145 18 1080 1920 12 | grep -E "^F|rror"
+          python "samples/$NAME/$NAME.py" frames ${{ matrix.k }} "$FRAMES" 18 1080 1920 12 | grep -E "^F|rror"
       - uses: actions/upload-artifact@v4
         with: {name: "frames-${{ matrix.k }}", path: frames, retention-days: 3}
   join:
@@ -30,9 +37,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: frames, merge-multiple: true}
       - run: |
-          test "$(ls frames | wc -l)" = 1145
+          test "$(ls frames | wc -l)" = "$FRAMES"
           sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-          mkdir out && ffmpeg -v error -framerate 30 -i frames/%05d.jpg -c:v libx264 -preset slow -crf 15 -maxrate 17M -bufsize 34M -pix_fmt yuv420p out/lock-silent.mp4
+          mkdir out && ffmpeg -v error -framerate 30 -i frames/%05d.jpg -c:v libx264 -preset slow -crf 15 -maxrate 17M -bufsize 34M -pix_fmt yuv420p "out/$NAME-silent.mp4"
           git config user.name mathbot && git config user.email mathbot@users.noreply.github.com
-          git checkout --orphan test-output-${{ github.run_id }} && git rm -rfq --cached . && git add -f out/lock-silent.mp4
-          git commit -qm "lock sample, silent" && git push origin HEAD
+          git checkout --orphan test-output-${{ github.run_id }} && git rm -rfq --cached . && git add -f "out/$NAME-silent.mp4"
+          git commit -qm "$NAME, silent" && git push origin HEAD
