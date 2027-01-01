@@ -1,0 +1,38 @@
+name: sample render
+# Draws the Blender Short in samples/lock on 18 free runners at once (20-40 min), then pushes the silent video to a
+# test-output branch. samples/lock/mix.py adds voice, music and captions; post.py uploaded it. Start it by hand.
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==5.3.1 numpy
+          python samples/lock/lock.py frames ${{ matrix.k }} 1145 18 1080 1920 12 | grep -E "^F|rror"
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.k }}", path: frames, retention-days: 3}
+  join:
+    needs: frames
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: frames, merge-multiple: true}
+      - run: |
+          test "$(ls frames | wc -l)" = 1145
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          mkdir out && ffmpeg -v error -framerate 30 -i frames/%05d.jpg -c:v libx264 -preset slow -crf 15 -maxrate 17M -bufsize 34M -pix_fmt yuv420p out/lock-silent.mp4
+          git config user.name mathbot && git config user.email mathbot@users.noreply.github.com
+          git checkout --orphan test-output-${{ github.run_id }} && git rm -rfq --cached . && git add -f out/lock-silent.mp4
+          git commit -qm "lock sample, silent" && git push origin HEAD

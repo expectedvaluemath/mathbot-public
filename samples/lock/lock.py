@@ -455,7 +455,6 @@ if __name__=='__main__':
     else:
         a,b,st=map(int,args[:3]); W_,H_,N_=map(int,args[3:6]) if len(args)>3 else (W_,H_,N_); ts=[(f'{i:05d}',i/30) for i in range(a,b,st)]
     r.resolution_x,r.resolution_y=W_,H_; c.samples=N_; os.makedirs(out,exist_ok=True)
-    if 'LOCKONLY' in os.environ: ts=[(n,t) for n,t in ts if not T0[7]<=t<T0[8] and not (W(3,3)+1.05<=t<T0[6] and not any(a<=t<b for a,b in ADD))]; print('F count',len(ts))
     for nm,t in ts:
         f=f'{out}/{nm}.jpg'
         if os.path.exists(f) and 'still' not in sys.argv: continue

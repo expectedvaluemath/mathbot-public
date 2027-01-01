@@ -1,9 +1,9 @@
 import sys,os,json,shutil,re
-sys.path.insert(0,'/home/user/mathbot-public')
+sys.path.insert(0,'../..')
 import numpy as np, soundfile as sf
 from pipeline import tts
 from kokoro_onnx import Kokoro
-K=Kokoro('models/kokoro-v1.0.onnx','models/voices-v1.0.bin'); tts._kokoro_model=lambda:K
+K=Kokoro('../../models/kokoro-v1.0.onnx','../../models/voices-v1.0.bin'); tts._kokoro_model=lambda:K
 L=["This lock won't turn, because one little pin is in the way.",
 "But the pin is cut in two. Lift that cut to exactly the right height, and it spins.",
 "Problem: the pin only has six heights. So a burglar tries six keys, and he's in.",

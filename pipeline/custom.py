@@ -43,7 +43,7 @@ every frame: `return st => { ... }`. The page renders after paint() returns. In 
 - textured(std(...), bump, scale, glsl): gives a material relief and stains worked out per pixel; bump is the depth, scale the fineness.
   glsl may change `vec3 col` using n (noise 0..1), p (vec3 position on the object) and steep (0 flat ground, 1 a wall: slope mapping)
 - tag(text, height, color): a flat card with text. Use it for short labels on the objects only
-- person(): {g, body, head, arms, legs}, about 1.95 tall, feet at g's origin, facing -z; walk(person, phase, amount) poses it
+- person(): the channel's character, a cream robot with a screen for a face; use it for anyone in the scene. {g, body, head, arms, legs}, about 1.95 tall, feet at g's origin, facing -z; walk(person, phase, amount) poses it
 - rnd(): the only random numbers you may use, and only while building. clamp, ease (0..1 smoothed), lerp
 
 st = {act, u, s, t}: the act being shown, its progress u from 0 to 1, seconds since it began, and a clock for slow idle motion.

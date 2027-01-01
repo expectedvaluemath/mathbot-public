@@ -1,6 +1,6 @@
 """voice + made-in-code music and effects + captions -> final mp4. python mix.py silent.mp4 out.mp4"""
 import sys,json,subprocess,numpy as np,soundfile as sf
-sys.path.insert(0,'/home/user/mathbot-public')
+sys.path.insert(0,'../..')
 from pipeline import sfx
 from pipeline.render import chunk_times,_ts
 SR=44100; rng=np.random.default_rng(11); seg=json.load(open('w/segs.json')); END=seg[-1]['end']; N=int(END*SR)
